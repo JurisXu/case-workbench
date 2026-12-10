@@ -7,13 +7,16 @@
 [![Live demo](https://img.shields.io/badge/live%20demo-jurisxu.github.io%2Fcase--workbench-356fae)](https://jurisxu.github.io/case-workbench/)
 ![Stack](https://img.shields.io/badge/stack-vanilla%20HTML%2FCSS%2FJS%20%C2%B7%20no%20build-287a56)
 ![Data](https://img.shields.io/badge/data-local%20browser%20only-b9882f)
-[![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange)](LICENSE)
+![Commercial](https://img.shields.io/badge/commercial%20use-license%20required-c43d3d)
 
 [中文说明](README.md)
 
 </div>
 
 ---
+
+![Workbench](docs/images/01-workbench.png)
 
 ## What it is
 
@@ -37,8 +40,15 @@ GitHub Pages serves static files only, so cross-device sync, sign-out and chat-w
 
 ## Privacy
 
-The repository contains code and fictional demo data only — no real cases, names, contact details, case numbers, secrets or deployment config. Any real data you enter lives in your own browser; exported JSON and HTML backups are plaintext, so keep them encrypted and out of public repositories.
+The repository contains code and fictional demo screenshots only — no real cases, names, contact details, case numbers, secrets or deployment config. Any real data you enter lives in your own browser; exported JSON and HTML backups are plaintext, so keep them encrypted and out of public repositories.
 
 ## License
 
-Code under [GNU AGPL-3.0](LICENSE). Bundled fonts — LXGW WenKai and EB Garamond — under SIL OFL 1.1.
+**Source-available, noncommercial.** Code is released under the [PolyForm Noncommercial License 1.0.0](LICENSE) — not an OSI open-source license.
+
+- **Permitted:** personal study, research, evaluation; use by nonprofits, schools, public research bodies and government for noncommercial purposes; modification and redistribution with the license and notice kept intact.
+- **Not permitted without written permission:** any commercial use, including internal business use by for-profit entities such as law firms; inclusion in a paid product or service; offering it as a paid SaaS.
+
+For commercial or firm-wide licensing, open an [issue](https://github.com/JurisXu/case-workbench/issues).
+
+Bundled fonts — LXGW WenKai and EB Garamond — are under SIL OFL 1.1.

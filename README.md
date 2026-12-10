@@ -7,7 +7,8 @@
 [![在线试用](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%94%A8-jurisxu.github.io%2Fcase--workbench-356fae)](https://jurisxu.github.io/case-workbench/)
 ![形态](https://img.shields.io/badge/%E7%BA%AF%E5%89%8D%E7%AB%AF-%E9%9B%B6%E6%9E%84%E5%BB%BA%E3%80%81%E7%A6%BB%E7%BA%BF%E5%8F%AF%E7%94%A8-287a56)
 ![数据](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE-%E5%8F%AA%E5%AD%98%E6%9C%AC%E6%9C%BA%E6%B5%8F%E8%A7%88%E5%99%A8-b9882f)
-[![许可](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![许可](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange)](LICENSE)
+![商用](https://img.shields.io/badge/%E5%95%86%E4%B8%9A%E4%BD%BF%E7%94%A8-%E9%9C%80%E4%B9%A6%E9%9D%A2%E6%8E%88%E6%9D%83-c43d3d)
 
 [在线试用](https://jurisxu.github.io/case-workbench/) · [更新日志](CHANGELOG.md) · [English](README.en.md)
 
@@ -20,6 +21,24 @@
 一个不依赖框架、不需要构建的案件管理工作台，打开网页就能用。左侧是案件分类，中间是当天该做的事，右侧是排期与碎片记录。
 
 设计上假设使用者是**一个人**：一位律师自己管自己的案子。所以没有多人协作、没有角色权限，换来的是简单、快、数据全在自己手里。
+
+## 界面
+
+![工作台总览](docs/images/01-workbench.png)
+
+*工作台：今日事项与开庭排期在顶，中间是未来三十天的时间河，事情越密绳越粗。*
+
+| 案件记录 | 案件详情 |
+|:--:|:--:|
+| ![案件记录](docs/images/02-cases.png) | ![案件详情](docs/images/03-case-detail.png) |
+
+| 事项日历与星光碎片 | 业务收入 |
+|:--:|:--:|
+| ![事项日历](docs/images/04-calendar.png) | ![业务收入](docs/images/05-finance.png) |
+
+![深色主题](docs/images/06-dark.png)
+
+> 以上截图中的案件、当事人、案号、金额、发票号**全部为虚构示例**，仅用于展示界面；仓库与演示站不含任何真实案件信息。
 
 ## 功能
 
@@ -55,7 +74,7 @@
 | 业务收入的录入与三账核对 | 企微 / 群机器人提醒（需要服务端 Secret） |
 | 导出 JSON、生成手机备份、切换主题 | 多人共享同一份数据 |
 
-页面首次打开只有**虚构的演示数据**，可在"数据与设置"里清空或整体替换。演示站上的任何输入都只存在你自己的浏览器里，关掉浏览器或换设备就看不到了。
+演示站首次打开是一个**空白工作台**（"数据与设置"里的"恢复演示数据"恢复的也是空白，程序不内置任何案件），截图里的内容是按虚构数据录入的。想快速看效果，直接录几条案件、待办即可；也可以从"数据与设置"导入自己的 JSON 备份。演示站上的任何输入都只存在你自己的浏览器里，关掉浏览器或换设备就看不到了。
 
 ## 使用
 
@@ -74,7 +93,7 @@ POST /api/workspace   提交整份工作台数据，服务端做版本号比对
 
 ## 数据与隐私
 
-- 仓库里**只有代码和虚构的演示数据**：没有真实案件、当事人姓名、联系方式、身份证号、案号，也没有任何密钥、Webhook、数据库 ID 或部署配置。
+- 仓库里**只有代码和虚构的示例截图**：没有真实案件、当事人姓名、联系方式、身份证号、案号，也没有任何密钥、Webhook、数据库 ID 或部署配置。
 - 页面的云同步接口和提醒 Webhook 默认是空值，不配置就不联网。
 - 真实数据存在你自己的浏览器本地存储里；导出的 JSON 和"手机备份"HTML 是**明文**，谁拿到文件谁能看，请自行加密保管，不要提交到公开仓库或公开网盘。
 - 演示站是公开的：只适合试用和演示，不要在里面录入真实案件信息。
@@ -92,10 +111,24 @@ fonts/                霞鹜文楷、EB Garamond（SIL OFL 1.1）
 checksums.json        各文件的字节数与 SHA-256
 ```
 
-## 字体与许可
+## 许可：可看可用，不可商用
 
-字体：霞鹜文楷（LXGW WenKai）与 EB Garamond，均为 SIL Open Font License 1.1，可随项目分发。
+代码以 [PolyForm Noncommercial License 1.0.0](LICENSE) 发布，这是**源码可见、禁止商用**的许可，不是开源许可（不属于 OSI 定义的开源软件）。
 
-代码：以 [GNU AGPL-3.0](LICENSE) 发布。可以自由使用、修改、分发；分发修改版本，或把它作为网络服务提供给他人使用时，须以同一许可公开相应源码。
+**可以做：**
+
+- 个人学习、研究、试用与评估；
+- 非营利机构、学校、公共研究机构、政府部门用于非商业目的；
+- 在自己保留本许可与署名声明的前提下，修改、分发副本。
+
+**不可以做（未经书面授权）：**
+
+- 任何以营利为目的的使用，包括在律所、公司等营利主体内部用于业务办理；
+- 把本作品或修改版放入任何收费产品或收费服务，或作为 SaaS 对外提供；
+- 去掉署名与许可声明后再分发。
+
+商用、所内批量使用或其他授权需求，请通过 [Issues](https://github.com/JurisXu/case-workbench/issues) 联系，说明用途后单独协商。
+
+字体另计：霞鹜文楷（LXGW WenKai）与 EB Garamond 均为 SIL Open Font License 1.1，可随项目自由分发。
 
 问题与建议请走 [Issues](https://github.com/JurisXu/case-workbench/issues)。
