@@ -1,0 +1,49 @@
+{
+ "说明": "发布包完整性校验：字节数与 SHA-256",
+ "files": {
+  "index.html": {
+   "bytes": 174492,
+   "sha256": "15080d73f41a9f2e2eaaf1a3db3bdf732f2465113b54bd57d07fab5deb151ea3"
+  },
+  "ui11.css": {
+   "bytes": 96589,
+   "sha256": "60db97cd849c893e92ea4b96cf658bc66d17f706784ea735dc1697c8f581141b"
+  },
+  "ui11.js": {
+   "bytes": 106163,
+   "sha256": "2aedeb880c241c14120ce66e69f5922478a5d893486486c0bedc96d7845688ac"
+  },
+  "assistant.html": {
+   "bytes": 4359,
+   "sha256": "964ab40d47734040545ba5e9f58767d09027b94d5b01d7f8919f1afb1105094b"
+  },
+  "assistant.css": {
+   "bytes": 4542,
+   "sha256": "24dab4e13bad970fabe13550760e96c1fbd571856e9ba3a59675733f46647879"
+  },
+  "assistant.js": {
+   "bytes": 11313,
+   "sha256": "a102bef81585f00f67f031af264ddd65893a36cd76a6a24fd4e348ceb05e4c4c"
+  },
+  "schedule-core.js": {
+   "bytes": 7690,
+   "sha256": "56f298603f79a75e568998a5f40dc5ec116673b7192beacbb9d89d2ae376d966"
+  },
+  "task-repeat.js": {
+   "bytes": 6101,
+   "sha256": "fefe8eb4954d18034cf11dc7efd3776e5770ebecadd6865a913cc5e539ab6667"
+  },
+  "fonts/ebg-500.woff2": {
+   "bytes": 13404,
+   "sha256": "cb8e866845b17c2d53872e9585cc20bf8a884c21294bb7e78d83c7a0fcbc47ed"
+  },
+  "fonts/ebg-600.woff2": {
+   "bytes": 13452,
+   "sha256": "582115f0c501a5eafc44cd7c8c5c18d23dcf662e19d1a43b99874132b332f808"
+  },
+  "fonts/wk11.woff2": {
+   "bytes": 1604804,
+   "sha256": "c8f72bfa6518facb79ff6ec68f9ee84c6ed3c0331977f092fdbfd567c891925f"
+  }
+ }
+}

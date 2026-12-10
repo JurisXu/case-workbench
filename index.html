@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SUPER WORKSPACE · 案件管理工作台（云端私有版）</title>
+  <style>
+    :root{
+      color-scheme:light;
+      --bg:#f3f7fc;--panel:#fff;--panel-2:#f8fbff;--ink:#132238;--ink-2:#50647e;--muted:#63768c;
+      --line:#dce7f4;--primary:#356fae;--primary-2:#24578f;--primary-soft:#e8f1fb;--accent:#b9882f;
+      --danger:#c43d3d;--danger-soft:#fff0f0;--warning:#94600d;--warning-soft:#fff7e6;--success:#287a56;--success-soft:#eaf7f0;
+      --shadow:0 12px 34px rgba(25,59,96,.08),0 2px 8px rgba(25,59,96,.04);--radius:14px;--radius-sm:9px;
+      --sidebar:152px;--top:66px;
+    }
+    [data-theme="dark"]{
+      color-scheme:dark;
+      --bg:#0e1724;--panel:#151f2e;--panel-2:#101a28;--ink:#edf4fc;--ink-2:#b2c0d1;--muted:#7f91a7;
+      --line:#26364a;--primary:#72a7df;--primary-2:#a7caf0;--primary-soft:#1d344c;--accent:#d5ad61;
+      --danger:#ef7777;--danger-soft:#3a2228;--warning:#e4b65f;--warning-soft:#342c1d;--success:#6ac49b;--success-soft:#18382c;
+      --shadow:0 14px 36px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.18)
+    }
+    *{box-sizing:border-box}html{font-size:16px}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;line-height:1.5}
+    .skip-link{position:fixed;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--panel);padding:9px 12px;border-radius:7px}.skip-link:focus{top:10px}
+    button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}.hidden{display:none!important}
+    .icon{width:18px;height:18px;display:inline-block;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .app{max-width:1540px;margin:auto;min-height:100vh;padding:14px 18px 26px}
+    .topbar{height:var(--top);position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px 14px;background:color-mix(in srgb,var(--panel) 93%,transparent);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+    .brand{display:flex;align-items:center;gap:11px;min-width:278px}.brand-mark{position:relative;width:38px;height:38px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--primary),var(--primary-2));border-radius:11px 5px 11px 5px;box-shadow:0 6px 18px rgba(53,111,174,.24);overflow:hidden}.brand-mark::after{content:"";position:absolute;width:28px;height:1px;background:rgba(255,255,255,.42);transform:rotate(-42deg)}.brand-mark b{position:relative;z-index:1;font-family:Georgia,serif;font-size:17px;font-style:italic;letter-spacing:-.08em}.brand-text{display:grid;gap:3px}.wordmark{display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap}.wordmark .super{position:relative;font-family:Georgia,"Times New Roman",serif;font-size:17px;font-style:italic;font-weight:700;letter-spacing:.015em;color:var(--ink)}.wordmark .super::after{content:"";position:absolute;left:1px;right:-1px;bottom:-3px;height:2px;background:linear-gradient(90deg,var(--accent),transparent);border-radius:2px}.wordmark .workspace{font-family:"Arial Narrow","Segoe UI",sans-serif;font-size:10px;font-weight:800;letter-spacing:.24em;color:var(--primary-2)}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:600;letter-spacing:.08em}
+    .global-search{position:relative;flex:1;max-width:440px}.global-search .icon{position:absolute;left:12px;top:10px;color:var(--muted)}
+    .global-search input{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);padding:0 42px 0 39px;outline:none}.global-search kbd{position:absolute;right:10px;top:9px;color:var(--muted);font-size:10px;border:1px solid var(--line);border-radius:5px;padding:2px 6px;background:var(--panel)}
+    .top-actions{margin-left:auto;display:flex;gap:8px}.btn{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:7px 12px;font-size:13px;font-weight:600;color:var(--ink-2);transition:.18s ease}.btn:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+    .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.primary:hover{background:var(--primary-2);color:#fff}.btn:active{transform:translateY(0);filter:brightness(.96)}.btn.danger{color:var(--danger)}.btn.small{min-height:30px;padding:4px 9px;font-size:12px}.btn.icon-only{width:38px;padding:0}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 35%,transparent);outline-offset:2px}
+    .shell{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);gap:14px;margin-top:14px}.sidebar{position:sticky;top:calc(var(--top) + 14px);align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;min-height:calc(100vh - 108px)}
+    .nav-group-title{padding:7px 10px 5px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.14em}.nav-btn{width:100%;min-height:42px;display:flex;align-items:center;gap:9px;border:0;border-radius:9px;background:transparent;padding:9px 10px;color:var(--ink-2);font-size:13px;text-align:left;white-space:nowrap}.nav-btn:hover{background:var(--panel-2);color:var(--primary)}.nav-btn.active{background:var(--primary-soft);color:var(--primary-2);font-weight:700}.nav-btn .count{margin-left:auto;min-width:23px;text-align:center;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);font-size:10px;padding:2px 6px}.nav-btn.quick-nav{margin:5px 0;border:1px solid var(--line);background:linear-gradient(135deg,var(--panel),var(--panel-2));box-shadow:0 3px 10px rgba(35,78,122,.05);font-weight:700;letter-spacing:.04em}.nav-btn.quick-nav:hover{border-color:color-mix(in srgb,var(--primary) 42%,var(--line));box-shadow:0 6px 15px rgba(35,78,122,.10);transform:translateY(-1px)}.nav-btn.quick-nav .icon{width:17px;height:17px;color:var(--primary)}.nav-sep{border:0;border-top:1px solid var(--line);margin:10px 5px}.sidebar-note{margin-top:16px;padding:11px;border-radius:10px;background:var(--panel-2);border:1px dashed var(--line);color:var(--muted);font-size:11px}.main{min-width:0}.view{display:none}.view.active{display:block;animation:fade .18s ease}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 2px 14px}.page-head h1{font-family:Georgia,"Noto Serif SC",serif;font-size:25px;line-height:1.2;margin:0}.page-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .alertbar{display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--danger) 22%,var(--line));background:var(--danger-soft);border-radius:11px;color:var(--danger);font-size:13px}.alertbar .grow{flex:1}.alertbar button{border:0;background:transparent;color:inherit;font-weight:700}
+    .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpi{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 15px;min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.kpi::after{content:"";position:absolute;right:-20px;bottom:-30px;width:82px;height:82px;border-radius:50%;background:color-mix(in srgb,var(--tone,var(--primary)) 9%,transparent)}.kpi .label{color:var(--ink-2);font-size:12px;font-weight:700;line-height:1.3;min-height:16px}.kpi .value{font-family:Georgia,serif;font-size:30px;line-height:1;margin-top:9px;color:var(--tone,var(--primary));font-weight:700;font-variant-numeric:tabular-nums}.kpi .sub{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.kpi[data-filter]{cursor:pointer}.kpi[data-filter]:hover{border-color:var(--tone,var(--primary));transform:translateY(-1px)}
+    .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(330px,.88fr);gap:12px;align-items:start}.stack{display:grid;gap:12px;align-content:start}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}.card-head h2{display:flex;align-items:center;gap:8px;margin:0;font-size:14px}.card-head .hint{font-size:10px;color:var(--muted);font-weight:400}.card-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.card-body{padding:14px 15px}.dashboard-grid .calendar-card .card-body{padding:11px 12px 12px}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.month-nav{display:flex;align-items:center;gap:6px}.month-nav strong{min-width:98px;text-align:center;font-size:13px}.legend{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:9px}.legend span{display:flex;align-items:center;gap:4px}.dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--dot,var(--primary))}
+    .calendar-week,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calendar-week div{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:2px 4px 3px}.cal-day{min-height:62px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);padding:5px;cursor:pointer;transition:.15s}.cal-day:hover{border-color:var(--primary)}.cal-day.blank{opacity:.35;cursor:default}.cal-day.selected{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 18%,transparent)}.cal-day.today .day-num{background:var(--primary);color:#fff}.day-num{width:29px;height:29px;display:grid;place-items:center;border-radius:50%;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}.cal-events{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}.cal-event-dot{width:6px;height:6px;border-radius:50%;background:var(--dot)}.cal-count{float:right;color:var(--muted);font-size:10px;margin-top:-22px}
+    .event-list,.task-list,.hearing-list{display:grid}.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:12px}.event-item,.hearing-item,.task-item{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}.event-item:last-child,.hearing-item:last-child,.task-item:last-child{border-bottom:0}.event-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--primary-soft);color:var(--primary);flex:none}.event-main{min-width:0;flex:1}.event-title{font-size:12.5px;font-weight:700}.event-meta{font-size:10.5px;color:var(--muted);margin-top:2px}.event-badge{font-size:10px;padding:2px 6px;border-radius:5px;background:var(--primary-soft);color:var(--primary);white-space:nowrap}.event-badge.overdue{background:var(--danger-soft);color:var(--danger)}.event-actions{display:flex;gap:3px;flex:none}.reminder-note{border:1px solid var(--line);border-radius:9px;background:var(--panel-2);padding:10px 12px;color:var(--ink-2);font-size:11px;line-height:1.65}.reminder-list{display:grid;gap:6px;margin-top:12px}.reminder-item{display:grid;grid-template-columns:minmax(96px,max-content) minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px}.reminder-time{white-space:nowrap;color:var(--primary-2);font-size:11px;font-weight:700}.reminder-lead{font-size:10px;color:var(--warning);white-space:nowrap}
+    .date-tile{width:54px;min-height:52px;padding:3px 0;border-radius:10px;background:var(--danger-soft);color:var(--danger);display:grid;place-items:center;line-height:1;flex:none}.date-tile small{font-size:9px}.date-tile b{font-family:Georgia,serif;font-size:14px}.countdown{margin-left:auto;color:var(--danger);background:var(--danger-soft);font-size:10px;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap}
+    .task-item{align-items:center}.task-check{appearance:none;width:20px;height:20px;border:1.5px solid var(--muted);border-radius:5px;cursor:pointer;display:grid;place-items:center}.task-check:checked{background:var(--success);border-color:var(--success)}.task-check:checked::after{content:"✓";color:#fff;font-size:12px}.task-item.done .event-title{text-decoration:line-through;color:var(--muted)}.priority{width:3px;height:24px;border-radius:3px;background:var(--tone,var(--muted))}.task-actions{display:flex;gap:3px;opacity:0}.task-item:hover .task-actions,.task-actions:focus-within{opacity:1}
+    .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 13px;border-bottom:1px solid var(--line)}.control{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);padding:0 10px;font-size:12px;outline:none}.filters .search-control{flex:1;min-width:220px}.filters .grow{flex:1}.case-layout{display:block;min-width:0}.table-wrap{overflow:visible;max-width:100%}.data-table{width:100%;border-collapse:collapse;table-layout:fixed}.data-table th{background:var(--panel-2);text-align:left;color:var(--muted);font-size:10px;letter-spacing:.03em;font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line)}.data-table td{padding:10px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}.data-table tr[data-case-id]{cursor:pointer}.data-table tr[data-case-id]:hover td{background:color-mix(in srgb,var(--primary) 4%,var(--panel))}.data-table tr[data-case-id]:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 32%,transparent);outline-offset:-3px}.case-name{font-weight:700}.case-no{font-size:10px;color:var(--muted);margin-top:3px}.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.badge{display:inline-flex;align-items:center;border:1px solid color-mix(in srgb,var(--primary) 24%,var(--line));background:var(--primary-soft);color:var(--primary-2);border-radius:5px;padding:1px 6px;font-size:9px;white-space:nowrap}.badge.status-active{background:var(--success-soft);color:var(--success);border-color:transparent}.badge.status-pending{background:var(--warning-soft);color:var(--warning);border-color:transparent}.badge.status-archived{background:var(--panel-2);color:var(--muted)}.staff-line,.deadline-line,.progress-line{font-size:11px;color:var(--ink-2);margin-bottom:3px}.deadline-line.hot{color:var(--danger);font-weight:700}.next-action{font-weight:700;color:var(--primary-2);font-size:11.5px;margin-bottom:4px}.progress-list{display:grid;gap:2px}.progress-entry{display:grid;grid-template-columns:minmax(75px,max-content) minmax(0,1fr);gap:5px;color:var(--ink-2);font-size:10.5px;line-height:1.35}.progress-entry time{color:var(--muted);font-variant-numeric:tabular-nums}.order-tools{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}.order-tools .btn{width:25px;min-height:25px;padding:0}.pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;color:var(--muted);font-size:11px}
+    .detail-head{padding:2px 0 13px;border-bottom:1px solid var(--line)}.detail-head-top{display:flex;justify-content:space-between;gap:8px}.detail-sub{font-size:10px;color:var(--muted)}.detail-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}.detail-tabs{display:flex;border-bottom:1px solid var(--line);margin:0 -2px;padding:0 2px;overflow:hidden}.detail-tab{border:0;background:transparent;border-bottom:2px solid transparent;color:var(--muted);padding:9px 12px;font-size:11px;white-space:nowrap}.detail-tab.active{color:var(--primary);border-color:var(--primary);font-weight:700}.detail-body{padding:13px 0 0}.section-title{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.1em;margin:13px 0 5px}.section-title:first-child{margin-top:0}.info-row{display:grid;grid-template-columns:90px 1fr;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:11.5px}.info-row dt{color:var(--muted)}.info-row dd{margin:0;word-break:break-word;white-space:pre-wrap}.log-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;padding:4px 0 15px 18px;border-left:1px solid var(--line);margin-left:6px}.log-item::before{content:"";position:absolute;left:-4px;top:8px;width:7px;height:7px;background:var(--primary);border-radius:50%}.log-main{min-width:0}.log-date{font-size:10px;color:var(--muted)}.log-content{font-size:12.5px;line-height:1.65;margin-top:4px;white-space:pre-wrap}.log-actions{display:flex;gap:2px;align-self:center;opacity:.48;transition:opacity .18s ease}.log-item:hover .log-actions,.log-actions:focus-within{opacity:1}.log-actions .btn{width:28px;min-height:28px;padding:0;border-color:transparent;background:transparent;color:var(--muted);transform:none}.log-actions .icon{width:14px;height:14px}.log-actions .btn:hover{border-color:var(--line);background:var(--primary-soft);color:var(--primary);transform:none}.log-actions .btn.danger:hover{border-color:color-mix(in srgb,var(--danger) 24%,var(--line));background:var(--danger-soft);color:var(--danger)}.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.money-box{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px}.money-box small{color:var(--muted);font-size:10px}.money-box b{display:block;margin-top:3px;font-family:Georgia,serif;font-size:17px}.progress-bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:7px}.progress-bar span{display:block;height:100%;background:var(--success);border-radius:inherit}
+    dialog{width:min(720px,calc(100vw - 28px));max-height:calc(100vh - 28px);padding:0;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px rgba(12,30,52,.28)}dialog.wide{width:min(920px,calc(100vw - 40px))}dialog::backdrop{background:rgba(10,21,35,.55);backdrop-filter:blur(2px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;border-bottom:1px solid var(--line)}.modal-head h2{font-size:15px;margin:0}.modal-body{padding:16px 17px;overflow:auto}.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 17px;border-top:1px solid var(--line)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--ink-2);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);padding:8px 10px;font-size:12px;outline:none}.field textarea{min-height:76px;resize:vertical}.field .help{font-size:9px;color:var(--muted)}.required::after{content:" *";color:var(--danger)}
+    .toast-wrap{position:fixed;right:20px;bottom:20px;z-index:100;display:grid;gap:8px}.toast{min-width:250px;max-width:390px;background:var(--ink);color:var(--panel);border-radius:10px;padding:11px 13px;box-shadow:var(--shadow);font-size:12px;animation:toastin .2s ease}@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .backup-drop{border:1px dashed var(--primary);border-radius:11px;background:var(--primary-soft);padding:18px;text-align:center;color:var(--primary-2);font-size:12px}.file-input{display:none}.footer-note{text-align:center;color:var(--muted);font-size:10px;margin-top:17px}.form-section{grid-column:1/-1;border-top:1px solid var(--line);padding-top:11px;margin-top:2px}.form-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.form-section-head strong{font-size:12px;color:var(--primary-2)}.party-list,.contact-list{display:grid;gap:7px}.party-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) 36px;gap:7px;align-items:center}.contact-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 36px;gap:7px;align-items:center}.party-row input,.contact-row input{min-width:0}.hours-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:5px;background:var(--success-soft);color:var(--success);font-size:10px;font-weight:700}.today-link{font-size:10px;color:var(--primary);font-weight:700}.wecom-status{display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:5px 8px;background:var(--success-soft);color:var(--success);font-size:11px;font-weight:700}.share-preview{margin:12px 0 0;max-height:390px;overflow:auto;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line);border-left:3px solid var(--primary);border-radius:9px;background:var(--panel-2);padding:13px 14px;color:var(--ink-2);font:12px/1.8 "Microsoft YaHei","PingFang SC",sans-serif}.btn.loading{pointer-events:none;opacity:.68}.btn.loading::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .portable-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.portable-stat{border:1px solid var(--line);border-radius:9px;background:var(--panel-2);padding:10px;text-align:center}.portable-stat strong{display:block;color:var(--primary-2);font:700 19px/1.2 Georgia,serif}.portable-stat span{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+    @media(max-width:1180px){:root{--sidebar:132px}.brand{min-width:auto}.brand-text{display:none}.nav-btn{font-size:12px;padding-inline:8px}.nav-btn .icon{display:none}}
+    @media(max-width:880px){.app{padding:8px}.topbar{top:0}.shell{display:block}.sidebar{position:relative;top:auto;min-height:auto;margin-bottom:10px;display:flex;gap:4px;overflow:auto;padding:7px}.sidebar .nav-group-title,.sidebar .nav-sep,.sidebar-note{display:none}.nav-btn{width:auto;white-space:nowrap}.nav-btn.quick-nav{margin:0}.nav-btn .count{display:none}.kpis{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:4px}.dashboard-grid{grid-template-columns:1fr}.global-search{display:none}.page-head{align-items:flex-start;flex-direction:column}.page-actions{width:100%}.page-actions .btn{flex:1}.top-actions .btn span{display:none}}
+    @media(max-width:520px){.app{padding:5px}.topbar{border-radius:10px}.brand-mark{width:44px;height:44px}.btn,.btn.small,.btn.icon-only,.nav-btn{min-height:44px}.btn.icon-only{width:44px}.control,.field input,.field select,.field textarea{font-size:16px;min-height:44px}.kpis{gap:7px}.kpi{min-height:96px;padding:12px}.calendar-grid,.calendar-week{gap:2px}.cal-day{min-height:54px;padding:3px}.day-num{width:27px;height:27px;font-size:14px}.cal-events{margin-top:2px}.legend{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.contact-grid{grid-template-columns:1fr}.party-row,.contact-row{grid-template-columns:1fr}.top-actions .btn:not(.icon-only):not(.primary){display:none}.card-body{padding:11px}.page-head h1{font-size:21px}.data-table th:nth-child(2),.data-table td:nth-child(2){display:none}.data-table th:nth-child(1){width:34%!important}.data-table th:nth-child(3){width:24%!important}.data-table th:nth-child(4){width:42%!important}.reminder-item{grid-template-columns:1fr}.reminder-lead{white-space:normal}.log-item{gap:6px}.log-actions{opacity:.72}.log-actions .btn{width:44px;min-height:44px}.log-actions .icon{width:15px;height:15px}.portable-summary{grid-template-columns:1fr 1fr 1fr}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+    @media print{body{background:#fff}body>*:not(dialog){display:none!important}dialog{display:block!important;position:static!important;width:100%!important;max-height:none!important;border:0!important;box-shadow:none!important;color:#111;background:#fff}.modal-head button,.modal-foot,.detail-actions,.detail-tabs{display:none!important}.modal-body{overflow:visible!important;padding:0!important}.detail-body{padding-top:12px}}
+    /* Dynamic party/contact rows use the same theme as ordinary form fields. */
+    .party-row input,.contact-row input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink);padding:8px 10px;font-size:12px}
+    .party-row input::placeholder,.contact-row input::placeholder{color:var(--muted);opacity:1}
+    .party-row input:focus-visible,.contact-row input:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+    @media(max-width:520px){.party-row input,.contact-row input{font-size:16px;min-height:44px}}
+    .mobile-tools,.mobile-case-hint{display:none}
+    @media screen and (max-width:600px){
+      .app{padding:8px 8px 24px}
+      .topbar{height:auto;min-height:60px;gap:8px;padding:7px 10px}
+      .top-actions{gap:8px}
+      .top-actions>.btn:not(.primary){display:none}
+      .top-actions>.btn span{display:inline}
+      .top-actions .btn{min-height:44px;padding-inline:10px;white-space:nowrap}
+      .mobile-tools{display:block;position:relative}
+      .top-actions .mobile-tools .btn:not(.primary){display:inline-flex}
+      .mobile-tools summary{list-style:none;cursor:pointer}
+      .mobile-tools summary::-webkit-details-marker{display:none}
+      .mobile-tools summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+      .mobile-tool-list{position:absolute;right:0;top:calc(100% + 8px);width:min(208px,calc(100vw - 36px));display:grid;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+      .mobile-tool-list .btn{justify-content:flex-start;border-color:transparent}
+      .shell{margin-top:8px}
+      .sidebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding:6px}
+      .sidebar .nav-btn{width:100%;min-height:44px;justify-content:center;padding-inline:4px}
+      .sidebar .nav-btn.quick-nav{box-shadow:none}
+      .page-head{gap:10px}
+      .page-actions .btn{min-height:44px;padding-inline:6px;gap:4px}
+      .kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:visible;padding:0}
+      .kpi{grid-column:span 2;min-height:68px;padding:8px}
+      .kpi:nth-child(n+4){grid-column:span 3}
+      .kpi .value{font-size:24px;margin-top:4px}
+      .kpi .sub{display:none}
+      .dashboard-grid .calendar-card>.card-head{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px}
+      .dashboard-grid .calendar-card>.card-head h2{flex-wrap:wrap}
+      .card-head-actions{justify-content:stretch;gap:6px}
+      .card-head-actions .btn{flex:1;min-height:44px;white-space:nowrap;padding-inline:5px}
+      .dashboard-grid .calendar-card .card-body{padding:8px}
+      .calendar-grid,.calendar-week{grid-template-columns:repeat(7,minmax(0,1fr))}
+      .calendar-head .legend{display:none}
+      .month-nav .btn{min-height:44px}
+      .month-nav .btn.icon-only{width:44px}
+      .alertbar button{min-height:44px;white-space:nowrap}
+      .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px}
+      .filters .search-control{grid-column:1/-1;min-width:0}
+      .filters .control{min-width:0;min-height:44px;width:100%;padding-inline:6px}
+      .data-table,.data-table tbody{display:block}
+      .data-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .data-table tbody{padding:8px;display:grid;gap:8px}
+      .data-table tr{display:grid;gap:7px;padding:11px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
+      .data-table td{display:block;padding:0;border:0}
+      .data-table td:nth-child(2){display:none}
+      .data-table tr[data-case-id] td:first-child{position:relative;padding-right:24px}
+      .data-table tr[data-case-id] td:first-child::after{content:"";position:absolute;right:3px;top:7px;width:7px;height:7px;border:solid var(--primary);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+      .data-table .case-name{font-size:14px}
+      .data-table .next-action{font-size:12px}
+      .data-table .progress-list{display:none}
+      .desktop-case-hint{display:none}
+      .mobile-case-hint{display:inline}
+      .task-actions{opacity:1}
+      .task-check{flex:none;width:44px;height:44px;margin:0}
+      .event-item,.task-item{flex-wrap:wrap;align-items:center}
+      .event-item .event-main,.task-item .event-main{flex:1 1 46%}
+      .event-item .event-actions,.task-item .task-actions{margin-left:auto}
+      .event-main{overflow-wrap:anywhere}
+      dialog,dialog.wide{width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:hidden}
+      #dialogContent{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100vh - 18px);max-height:calc(100dvh - 18px)}
+      .modal-head,.modal-foot{padding:8px 12px;gap:8px}
+      .modal-head h2{overflow-wrap:anywhere}
+      .modal-head .btn{flex:none}
+      .modal-body{padding:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+      .modal-foot{flex-wrap:wrap;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+      .modal-foot .btn,.modal-head .btn,.detail-actions .btn,.detail-tab{min-height:44px}
+      .detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+      .detail-actions .btn{padding-inline:5px}
+      .detail-tabs{overflow-x:auto}
+      .detail-tab{padding-inline:8px}
+      .form-grid{grid-template-columns:minmax(0,1fr)}
+      .field label,.form-section-head strong{font-size:13px}
+      .field input,.field select,.field textarea,.party-row input,.contact-row input{min-width:0;font-size:16px;min-height:44px}
+      .party-row,.contact-row{grid-template-columns:minmax(0,1fr)}
+      .field .help{font-size:11px}
+    }
+  @media(max-width:520px){.schedule-table th:nth-child(2),.schedule-table td:nth-child(2){display:table-cell}.schedule-table th:nth-child(1){width:28%!important}.schedule-table th:nth-child(2){width:24%!important}.schedule-table th:nth-child(3){width:28%!important}.schedule-table th:nth-child(4){width:20%!important}.schedule-table td{overflow-wrap:anywhere}}
+[data-repeat-field][hidden]{display:none!important}
+.first-priority-card .card-head{background:var(--primary-soft)}
+    .btn.task-move{flex:none;width:34px;min-height:34px;font-size:20px;line-height:1;color:var(--primary)}
+    .task-check,.task-item .priority{flex-shrink:0}
+    @media(max-width:600px){.btn.task-move{width:44px;min-height:44px}}
+    .fragment-compose-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .fragment-compose-actions .hint{margin-right:auto;color:var(--muted);font-size:11px}
+    .fragment-compose-actions [hidden]{display:none}
+    .fragment-list{display:grid;gap:12px;max-height:520px;overflow:auto;margin-top:16px}
+    .fragment-entry{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel-2);padding:12px}
+    .fragment-content{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8}
+    .fragment-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;color:var(--muted);font-size:10px}
+    .fragment-meta time{margin-right:auto}
+    .fragment-meta .btn{min-height:36px}
+    @media screen and (max-width:600px){
+      #fragmentContent{font-size:16px}
+      .fragment-content{font-size:14px}
+      .fragment-meta .btn{min-height:44px}
+      .fragment-compose-actions .hint{flex-basis:100%}
+      .fragments-card .card-head{padding:12px}
+    }
+    .daily-agenda-heading .hint{margin-top:5px;color:var(--muted);font-size:11px}
+    .daily-agenda-card>.card-head{flex-wrap:wrap}
+    .daily-agenda-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .daily-agenda-card .task-list:not(:empty)+.event-list:not(:empty){border-top:1px dashed var(--line)}
+    @media screen and (max-width:600px){
+      .daily-agenda-card>.card-head{align-items:stretch;flex-direction:column}
+      .daily-agenda-actions .btn{flex:1;min-height:44px}
+    }
+  </style>
+<link rel="preload" href="fonts/wk11.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui11.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-4 7h8L7 7Zm10 0-4 7h8l-4-7ZM8 21h8"/></symbol>
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 15.3A9 9 0 1 1 8.7 3 7 7 0 0 0 21 15.3Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-.8 4 4-.8L18 8.4 15.6 6 4 16Z"/><path d="m14 7 3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 18h2"/></symbol>
+</svg>
+<a class="skip-link" href="#mainContent">跳到主要内容</a>
+<div class="app">
+  <header class="topbar">
+    <div class="brand" aria-label="SUPER WORKSPACE 云端私有版"><div class="brand-mark" aria-hidden="true"><b>SW</b></div><div class="brand-text"><div class="wordmark"><span class="super">SUPER</span><span class="workspace">WORKSPACE</span></div><small>云端私有版 · 登录后跨设备同步</small></div></div>
+    <div class="global-search"><svg class="icon"><use href="#i-search"/></svg><input id="globalSearch" aria-label="全局搜索案件" placeholder="搜索案件、案号、当事人或进展"><kbd>Ctrl K</kbd></div>
+    <div class="top-actions">
+      <a class="btn primary" href="/assistant.html">贾维斯</a>
+      <button class="btn primary" data-action="new-case"><svg class="icon"><use href="#i-plus"/></svg><span>新建案件</span></button>
+      <button class="btn" data-action="new-event"><svg class="icon"><use href="#i-calendar"/></svg><span>添加事项</span></button>
+      <button class="btn" data-action="open-reminders"><svg class="icon"><use href="#i-bell"/></svg><span>企微提醒</span></button>
+      <button class="btn" data-action="open-portable-export"><svg class="icon"><use href="#i-phone"/></svg><span>手机备份</span></button>
+      <button class="btn" data-action="logout">退出登录</button>
+      <button class="btn icon-only" data-action="toggle-theme" aria-label="切换深浅主题" title="切换主题"><svg class="icon"><use href="#i-moon"/></svg></button>
+      <button class="btn icon-only" data-action="open-settings" aria-label="数据与设置" title="数据与设置"><svg class="icon"><use href="#i-settings"/></svg></button>
+      <details class="mobile-tools">
+        <summary class="btn">更多</summary>
+        <div class="mobile-tool-list">
+          <button class="btn" data-action="toggle-theme">切换主题</button>
+          <button class="btn" data-action="open-settings">数据与设置</button>
+          <button class="btn" data-action="open-portable-export">手机备份</button>
+          <button class="btn" data-action="logout">退出登录</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="nav-group-title">总览</div>
+      <button class="nav-btn active" data-view="dashboard"><svg class="icon"><use href="#i-dashboard"/></svg>工作台</button>
+      <hr class="nav-sep">
+      <div class="nav-group-title">案件管理</div>
+      <button class="nav-btn" data-view="cases" data-case-filter="all"><svg class="icon"><use href="#i-brief"/></svg>全部<span class="count" id="navAllCount">0</span></button>
+      <button class="nav-btn" data-view="cases" data-case-filter="litigation">诉讼案件<span class="count" id="navLitCount">0</span></button>
+      <button class="nav-btn" data-view="cases" data-case-filter="nonlitigation">非诉事务<span class="count" id="navNonCount">0</span></button>
+      <button class="nav-btn" data-view="cases" data-case-filter="seal">查封期限<span class="count" id="navSealCount">0</span></button>
+      <button class="nav-btn" data-view="cases" data-case-filter="hearing">开庭日期<span class="count" id="navHearingCount">0</span></button>
+      <button class="nav-btn" data-view="cases" data-case-filter="archived">归档案件<span class="count" id="navArchivedCount">0</span></button>
+      <hr class="nav-sep">
+      <div class="nav-group-title">快速入口</div>
+      <button class="nav-btn quick-nav" data-action="show-tasks"><svg class="icon"><use href="#i-check"/></svg>待办事项<span class="count" id="navTaskCount">0</span></button>
+      <button class="nav-btn quick-nav" data-action="today-events"><svg class="icon"><use href="#i-calendar"/></svg>今日事项<span class="count" id="navTodayCount">0</span></button>
+      <button class="nav-btn quick-nav" data-action="open-reminders"><svg class="icon"><use href="#i-bell"/></svg>企微提醒<span class="count" id="navReminderCount">0</span></button>
+      <div class="sidebar-note">首次部署仅含虚构演示数据。登录后，保存内容会同步至您的私有云端数据库；请定期导出 JSON 备份。</div>
+    </aside>
+
+    <main class="main" id="mainContent" tabindex="-1">
+      <section class="view active" id="dashboardView">
+        <div class="page-head"><div><h1>工作台</h1><p id="todayText"></p></div><div class="page-actions"><button class="btn" data-action="new-task"><svg class="icon"><use href="#i-plus"/></svg>新增待办</button><button class="btn primary" data-action="new-event"><svg class="icon"><use href="#i-plus"/></svg>快速录入事项</button></div></div>
+        <div class="alertbar hidden" id="alertBar"><svg class="icon"><use href="#i-clock"/></svg><div class="grow" id="alertText"></div><button data-action="show-overdue">立即处理</button></div>
+        <div class="kpis" id="kpiGrid"></div>
+        <div class="dashboard-grid">
+          <div class="stack calendar-stack">
+          <div class="card calendar-card">
+            <div class="card-head"><h2><svg class="icon"><use href="#i-calendar"/></svg>事项日历 <span class="hint">开庭 · 续封 · 期限 · 待办</span></h2><div class="card-head-actions"><button class="btn small" data-action="open-cloud-reminder-export"><svg class="icon"><use href="#i-download"/></svg>云提醒</button><button class="btn small" data-action="export-ics"><svg class="icon"><use href="#i-download"/></svg>导出 ICS</button><button class="btn small" data-action="new-event"><svg class="icon"><use href="#i-plus"/></svg>添加</button></div></div>
+            <div class="card-body"><div class="calendar-head"><div class="month-nav"><button class="btn icon-only small" data-action="prev-month" aria-label="上个月"><svg class="icon"><use href="#i-chevron-left"/></svg></button><strong id="calendarMonth"></strong><button class="btn icon-only small" data-action="next-month" aria-label="下个月"><svg class="icon"><use href="#i-chevron-right"/></svg></button><button class="btn small" data-action="this-month">本月</button></div><div class="legend"><span><i class="dot" style="--dot:#c43d3d"></i>开庭</span><span><i class="dot" style="--dot:#a56e12"></i>续封</span><span><i class="dot" style="--dot:#356fae"></i>期限</span><span><i class="dot" style="--dot:#287a56"></i>待办</span></div></div><div class="calendar-week"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div><div class="calendar-grid" id="calendarGrid"></div></div>
+          </div>
+            <section class="card fragments-card" aria-labelledby="fragmentsHeading">
+              <div class="card-head"><h2 id="fragmentsHeading">星光碎片 <span class="hint" id="fragmentCount"></span></h2></div>
+              <div class="card-body">
+                <form id="fragmentForm">
+                  <input type="hidden" id="fragmentId" value="">
+                  <div class="field"><label for="fragmentContent" id="fragmentLabel">记录此刻的想法</label><textarea id="fragmentContent" rows="4" maxlength="20000" required placeholder="一个灵感、一句感受、一个尚未成形的观点……"></textarea></div>
+                  <div class="fragment-compose-actions"><span class="hint" id="fragmentDraftStatus" role="status">点击保存后随工作台同步</span><button type="button" class="btn small" data-action="cancel-fragment-edit" id="fragmentCancel" hidden>取消编辑</button><button type="submit" class="btn primary">保存碎片</button></div>
+                </form>
+                <div class="fragment-list" id="fragmentList" aria-label="已保存的星光碎片"></div>
+              </div>
+            </section>
+          </div>
+          <div class="stack">
+            <div class="card first-priority-card"><div class="card-head"><h2>第一优先事项 <span class="hint" id="firstPriorityCount"></span></h2></div><div class="card-body task-list" id="firstPriorityTasks"></div></div>
+            <section class="card daily-agenda-card" aria-labelledby="dailyAgendaTitle">
+              <div class="card-head">
+                <div class="daily-agenda-heading"><h2 id="dailyAgendaTitle">今日事项</h2><div class="hint" id="selectedDateTitle"></div></div>
+                <div class="daily-agenda-actions"><button class="btn small" data-action="new-agenda-task">新增待办</button><button class="btn small" data-action="new-event">添加日程</button></div>
+              </div>
+              <div class="card-body">
+                <div class="task-list" id="todayTasks"></div>
+                <div class="event-list" id="selectedEvents"></div>
+                <div class="empty" id="dailyAgendaEmpty" hidden>当天暂无事项，可添加待办或日程</div>
+              </div>
+            </section>
+            <div class="card"><div class="card-head"><h2>最近开庭 <span class="hint">未来 3 场</span></h2></div><div class="card-body hearing-list" id="recentHearings"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="casesView">
+        <div class="page-head"><div><h1>案件记录</h1><p>案件信息、阶段、联系信息、时间节点与工作日志统一维护</p></div><div class="page-actions"><button class="btn" data-action="open-summons">导入传票</button><button class="btn" data-action="export-work-report"><svg class="icon"><use href="#i-download"/></svg>工作报告</button><button class="btn" data-action="export-csv"><svg class="icon"><use href="#i-download"/></svg>导出表格</button><button class="btn primary" data-action="new-case"><svg class="icon"><use href="#i-plus"/></svg>新建案件</button></div></div>
+        <div class="case-layout" id="caseLayout">
+          <div class="card">
+            <div class="filters"><input class="control search-control" id="caseSearch" aria-label="搜索案件记录" placeholder="搜索案件名称、案号、法院、当事人、联系人"><select class="control" id="typeFilter" aria-label="案件类型"><option value="all">全部类型</option><option value="litigation">诉讼</option><option value="nonlitigation">非诉</option><option value="other">其他</option><option value="seal">查封期限</option><option value="hearing">开庭日期</option></select><select class="control" id="statusFilter" aria-label="案件状态"><option value="all">全部状态</option><option value="active">进行中</option><option value="pending">待完结</option><option value="archived">已归档</option></select><select class="control" id="sortCases" aria-label="案件排序"><option value="updated-desc">最近更新</option><option value="custom">自定义顺序</option><option value="deadline-asc">期限优先</option><option value="name-asc">名称正序</option><option value="name-desc">名称倒序</option><option value="stage-asc">阶段排序</option><option value="status-asc">状态排序</option></select></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th style="width:25%">案件／事务</th><th style="width:20%">承办与联系</th><th style="width:17%">重要期限</th><th style="width:38%">当前进展（最近三项记录）</th></tr></thead><tbody id="caseTableBody"></tbody></table></div>
+            <div class="pagination"><span id="caseResultCount"></span><span class="desktop-case-hint">双击案件行查阅完整记录</span><span class="mobile-case-hint">点按案件查看详情</span></div>
+          </div>
+        </div>
+      </section>
+      <div class="footer-note">SUPER WORKSPACE · 云端私有版 · 首次部署的演示数据均为虚构；真实数据仅应在受控登录后导入</div>
+    </main>
+  </div>
+</div>
+
+<dialog id="appDialog"><div id="dialogContent"></div></dialog>
+<input class="file-input" type="file" id="importInput" accept="application/json,.json">
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+/* Shared with the Worker and embedded in the portable workbench. Dates are Beijing calendar dates. */
+globalThis.TaskRepeat = (() => {
+  const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s+'T00:00:00Z')) && new Date(s+'T00:00:00Z').toISOString().slice(0,10) === s;
+  const done = t => t.done === true || t.status === 'completed';
+  const addDays = (s,n) => new Date(Date.parse(s+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+  function validate(r) {
+    if (!r || !['daily','weekly','monthly','yearly'].includes(r.frequency) || !Number.isInteger(r.interval) || r.interval<1 || r.interval>365 || !validDate(r.startDate) || (r.until && (!validDate(r.until)||r.until<r.startDate))) throw new Error('请填写有效的重复周期、开始日期和结束日期。');
+  }
+  function dateAt(r,n) {
+    const [y,m,d]=r.startDate.split('-').map(Number);
+    if(r.frequency==='daily'||r.frequency==='weekly')return addDays(r.startDate,n*r.interval*(r.frequency==='weekly'?7:1));
+    const index=y*12+m-1+n*r.interval*(r.frequency==='yearly'?12:1),year=Math.floor(index/12),month=index%12;
+    if(year>9999)return '';
+    const day=Math.min(d,new Date(Date.UTC(year,month+1,0)).getUTCDate());
+    return `${String(year).padStart(4,'0')}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  }
+  function nextAfter(r,after) {
+    validate(r);
+    if(!after||after<r.startDate)return r.startDate;
+    const [ay,am]=after.split('-').map(Number),[sy,sm]=r.startDate.split('-').map(Number);
+    let n=r.frequency==='daily'||r.frequency==='weekly'?Math.floor((Date.parse(after+'T00:00:00Z')-Date.parse(r.startDate+'T00:00:00Z'))/(86400000*r.interval*(r.frequency==='weekly'?7:1))):Math.floor(((ay-sy)*12+am-sm)/(r.interval*(r.frequency==='yearly'?12:1)));
+    n=Math.max(0,n);let date=dateAt(r,n);if(date&&date<=after)date=dateAt(r,n+1);
+    return date && (!r.until||date<=r.until)?date:'';
+  }
+  const ruleFor = (w,t) => (w.taskRepeats||[]).find(r=>r.id===t.repeatId);
+  function description(r) {
+    if(!r)return '';
+    const [y,m,d]=r.startDate.split('-').map(Number),unit={daily:'天',weekly:'周',monthly:'月',yearly:'年'}[r.frequency];
+    const prefix=r.interval===1?'每':'每 '+r.interval+' ';
+    let text=prefix+unit+(r.frequency==='weekly'?' '+['周日','周一','周二','周三','周四','周五','周六'][new Date(r.startDate+'T00:00:00Z').getUTCDay()]:r.frequency==='monthly'?' '+d+' 日':r.frequency==='yearly'?' '+m+' 月 '+d+' 日':'');
+    if(!r.active)text+=' · 已停止';else if(r.nextDate==='')text+=' · 已到结束日期';
+    return text;
+  }
+  function configure(w,t,input,now=Date.now()) {
+    let r=ruleFor(w,t);
+    if(!input||input.frequency==='none'){if(r)r.active=false;return r;}
+    const interval=Number(input.interval||1),unchanged=r&&r.frequency===input.frequency&&r.interval===interval&&t.dueDate===t.repeatDate,previousNext=r?.nextDate;
+    const candidate={frequency:input.frequency,interval,startDate:unchanged?r.startDate:t.dueDate,until:input.until||''};validate(candidate);
+    if(t.isContainer||t.parentId)throw new Error('请在独立待办上设置重复，不对父子任务自动循环。');
+    const stamp=new Date(now).toISOString();
+    if(!r){r={id:crypto.randomUUID(),createdAt:stamp};(w.taskRepeats||= []).push(r);t.repeatId=r.id;t.repeatDate=t.dueDate;}
+    // Existing occurrences retain their dates and completion state. Only this task and future generations change.
+    Object.assign(r,candidate,{active:true,title:t.title,caseId:t.caseId||'',priority:t.priority||'normal',durationMinutes:t.durationMinutes||30,updatedAt:stamp});
+    const last=w.tasks.filter(x=>x.repeatId===r.id).map(x=>x.repeatDate||x.dueDate).filter(validDate).sort().at(-1)||t.dueDate;
+    const today=new Date(now+8*3600000).toISOString().slice(0,10);
+    r.nextDate=nextAfter(r,last>addDays(today,-1)?last:addDays(today,-1));
+    // A consumed/deleted occurrence stays consumed when merely editing its title or priority.
+    if(unchanged&&previousNext&&r.nextDate&&previousNext>r.nextDate)r.nextDate=!r.until||previousNext<=r.until?previousNext:'';
+    return r;
+  }
+  function materialize(w,today,now=Date.now(),limit=366) {
+    if(!validDate(today))throw new Error('生成日期无效');
+    const added=[],ids=new Set(w.tasks.map(t=>t.id)),occurrences=new Set(w.tasks.filter(t=>t.repeatId).map(t=>t.repeatId+'|'+t.repeatDate));
+    for(const r of w.taskRepeats||[]) {
+      validate(r);if(!r.active || (r.caseId&&!w.cases.some(c=>c.id===r.caseId)))continue;
+      let future=w.tasks.some(t=>t.repeatId===r.id&&!done(t)&&t.dueDate>=today);
+      while(r.nextDate&&(!r.until||r.nextDate<=r.until)&&(r.nextDate<=today||!future)&&added.length<limit) {
+        const date=r.nextDate,key=r.id+'|'+date,id='repeat_'+r.id+'_'+date;
+        if(!validDate(date))throw new Error('重复待办的下一期日期无效');
+        if(!occurrences.has(key)&&!ids.has(id)) {
+          const task={id,title:r.title,dueDate:date,caseId:r.caseId||'',priority:r.priority||'normal',durationMinutes:r.durationMinutes||30,durationIsEstimate:true,repeatId:r.id,repeatDate:date,done:false,status:'open',inToday:false,source:'recurring',createdAt:new Date(now).toISOString()};
+          w.tasks.push(task);added.push(id);ids.add(id);occurrences.add(key);if(date>=today)future=true;
+        }
+        r.nextDate=nextAfter(r,date);
+      }
+    }
+    return added;
+  }
+  function validateWorkspace(w) {
+    if(w.taskRepeats===undefined)return;
+    if(!Array.isArray(w.taskRepeats)||w.taskRepeats.length>1000)throw new Error('重复规则格式错误或超过上限');
+    const ids=new Set();for(const r of w.taskRepeats){validate(r);if(typeof r.id!=='string'||!r.id||r.id.length>60||ids.has(r.id)||typeof r.title!=='string'||!r.title.trim()||r.title.length>300||typeof r.active!=='boolean'||(r.nextDate&&!validDate(r.nextDate)))throw new Error('重复规则内容不完整或编号重复');ids.add(r.id);}
+  }
+  return {validDate,validate,nextAfter,ruleFor,description,configure,materialize,validateWorkspace};
+})();
+
+</script>
+<script>
+/* Shared, dependency-free schedule model. Also embedded in the offline HTML. */
+globalThis.CaseSchedule = (() => {
+  const norm = v => String(v || '').normalize('NFKC').replace(/\s/g, '').replace(/[【\[]/g, '(').replace(/[】\]]/g, ')');
+  const validDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+  function nodes(workspace, type) {
+    const result = [];
+    for (const c of workspace.cases) {
+      const events = workspace.events.filter(e => e.caseId === c.id && e.type === type);
+      const rows = events.map(e => ({...e, notes:e.notes || e.location || '', label: e.title || (type === 'hearing' ? '开庭' : '查封期限')}));
+      const fields = type === 'hearing' ? [{date:c.hearingDate, time:c.hearingTime || '', notes:[c.hearingLocation,c.hearingCourtroom].filter(Boolean).join(' · ')}] :
+        (Array.isArray(c.sealAssets) ? c.sealAssets : c.sealDate ? [{id:'legacy',date:c.sealDate,note:''}] : []).map(a => ({date:a.date,notes:a.note || '',sealAssetId:a.id}));
+      for (const f of fields) {
+        if (!f.date || rows.some(e => e.date === f.date && (type === 'hearing' ? (!f.time || e.time === f.time) : (e.sealAssetId === f.sealAssetId || (e.notes || '') === f.notes)))) continue;
+        rows.push({...f, id:'field_' + c.id + '_' + (f.sealAssetId || type), type,caseId:c.id,done:false,fieldOnly:true,label:type === 'hearing' ? '开庭' : '查封期限'});
+      }
+      result.push(...rows.filter(e => e.date).map(e => ({...e,caseName:c.name,caseNo:c.caseNo,status:c.status})));
+    }
+    for(const e of workspace.events.filter(e=>e.type===type && e.date && !workspace.cases.some(c=>c.id===e.caseId)))result.push({...e,notes:e.notes||e.location||'',caseName:'未关联案件（待核对）',caseNo:'',status:'',unlinked:true});
+    return result.sort((a,b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  }
+  function preview(workspace, input) {
+    const p = {};
+    for (const key of ['caseNo','caseId','date','time','location','courtroom','sourceName','sourceHash','sourcePage','sourceQuote','replaceEventId']) p[key] = String(input?.[key] || '').trim();
+    p.remindBefore = Number(input?.remindBefore ?? 1440);
+    const errors = [], warnings = [];
+    if (!p.caseNo) errors.push('缺少传票案号');
+    if (!validDate(p.date)) errors.push('开庭日期须为有效的 YYYY-MM-DD');
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)) errors.push('必须核对开庭时间（HH:mm），不能默认填 09:00');
+    if (!p.location) errors.push('必须核对开庭地点');
+    if (!p.sourceName || !p.sourceQuote || !p.sourcePage || !/^[a-f\d]{64}$/i.test(p.sourceHash)) errors.push('缺少来源文件名、SHA-256、页码或原文摘录');
+    if (![-1,0,30,60,1440,4320,10080].includes(p.remindBefore)) errors.push('提醒提前量不受支持');
+    const candidates = workspace.cases.filter(c => norm(c.caseNo) === norm(p.caseNo));
+    const c = p.caseId ? candidates.find(c => c.id === p.caseId) : candidates.length === 1 ? candidates[0] : null;
+    if (!c) errors.push(candidates.length > 1 ? '同案号对应多个案件，请明确选择案件' : '案号未匹配，请核对案件案号，不按名称猜测关联');
+    if (c?.status === 'archived') errors.push('案件已归档，请先确认是否需要恢复案件');
+    p.caseId = c?.id || p.caseId;
+    const existing = c ? workspace.events.filter(e => e.caseId === c.id && e.type === 'hearing') : [];
+    const duplicate = existing.find(e => e.summons?.sourceHash === p.sourceHash && e.date === p.date && e.time === p.time && e.summons?.location === p.location && e.summons?.courtroom === p.courtroom && Number(e.remindBefore) === p.remindBefore);
+    const conflicts = existing.filter(e => !e.done && !e.cancelled && (e.date !== p.date || e.time !== p.time));
+    if (c?.hearingDate && (c.hearingDate !== p.date || (c.hearingTime && c.hearingTime !== p.time))) warnings.push('案件原开庭字段与本次传票不同；确认后更新字段，原摘要保留为历史记录');
+    if (conflicts.length) warnings.push('存在其他开庭日程：追加会保留；如属改期，请明确选择被替代的日程');
+    if (p.replaceEventId && !existing.some(e => e.id === p.replaceEventId && !e.done && !e.cancelled)) errors.push('被替代的开庭日程不存在或已完成');
+    if (!p.courtroom) warnings.push('庭室未提供，摘要中标为“待核对”，不自动猜测');
+    if (p.date && Date.parse(p.date + 'T' + p.time + ':00+08:00') < Date.now()) warnings.push('这是历史开庭时间，云端不会补发过期提醒');
+    const summary = `【传票记载】开庭时间：${p.date} ${p.time}（北京时间）；地点：${p.location}；庭室：${p.courtroom || '待核对'}。来源：${p.sourceName}，第 ${p.sourcePage} 页。`;
+    return {ok:errors.length === 0,errors,warnings,input:p,caseName:c?.name || '',candidates:candidates.map(c=>({id:c.id,name:c.name})),existing:existing.map(e=>({id:e.id,date:e.date,time:e.time,done:e.done,cancelled:e.cancelled})),duplicateId:duplicate?.id || '',summary};
+  }
+  function apply(workspace, input, options = {}) {
+    const plan = preview(workspace,input);
+    if (!plan.ok) throw new Error(plan.errors.join('；'));
+    if (options.confirmed !== true) throw new Error('必须核对预览并明确确认后写入');
+    if (plan.duplicateId) return {workspace,plan,eventId:plan.duplicateId,duplicate:true};
+    const next = JSON.parse(JSON.stringify(workspace)), p = plan.input;
+    const c = next.cases.find(c=>c.id === p.caseId), stamp = new Date().toISOString();
+    const notes = [p.location,p.courtroom].filter(Boolean).join(' · ');
+    if (p.replaceEventId) {
+      const old = next.events.find(e=>e.id === p.replaceEventId);
+      old.done = true; old.cancelled = true; old.remindBefore = -1; old.source = 'summons-history';
+      old.cancelledAt = stamp; old.cancelReason = '经确认，后续传票替代原排期';
+    }
+    // Preserve other hearing dates, and reuse a same-slot event to prevent two reminders.
+    let event = next.events.find(e=>e.caseId === c.id && e.type === 'hearing' && !e.done && !e.cancelled && e.date === p.date && e.time === p.time);
+    for (const e of next.events) if (e.caseId === c.id && e.type === 'hearing' && e.source === 'case' && e !== event) e.source = 'summons-history';
+    if (!event) { event = {id:'summons_' + globalThis.crypto.randomUUID(),caseId:c.id,type:'hearing',done:false}; next.events.push(event); }
+    const changed=event.date!==p.date || event.time!==p.time || event.notes!==notes || Number(event.remindBefore)!==p.remindBefore;
+    Object.assign(event,{source:'case',date:p.date,time:p.time,title:'开庭',location:p.location,notes,remindBefore:p.remindBefore,notifiedAt:changed?'':(event.notifiedAt||''),confirmedByUser:true,confirmedAt:stamp,sourceDocument:{name:p.sourceName,page:p.sourcePage,excerpt:p.sourceQuote,sha256:p.sourceHash},summons:{...p,importedAt:stamp}});
+    Object.assign(c,{hearingDate:p.date,hearingTime:p.time,hearingLocation:p.location,hearingCourtroom:p.courtroom,updatedAt:stamp});
+    c.summary = [c.summary,plan.summary].filter(Boolean).join('\n\n');
+    c.logs = c.logs || []; c.logs.push({id:'log_' + globalThis.crypto.randomUUID(),date:stamp.slice(0,10),type:'传票导入',content:plan.summary + (p.replaceEventId ? '\n已取消原排期提醒。' : ''),source:{name:p.sourceName,sha256:p.sourceHash,page:p.sourcePage,quote:p.sourceQuote}});
+    next.updatedAt = stamp;
+    return {workspace:next,plan,eventId:event.id,duplicate:false};
+  }
+  return {norm,nodes,preview,apply};
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY='ui_dev_case_workbench_cloud_local_cache_v1';
+  const THEME_KEY='ui_dev_case_workbench_cloud_theme_v1';
+  const CLOUD_SYNC_KEY='ui_dev_case_workbench_legacy_reminder_sync_v1';
+  const CONFLICT_KEY='ui_dev_case_workbench_cloud_conflict_backup_v1';
+  const WECOM_WEBHOOK='';
+  const wecomSending=new Set();
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const uid=p=>`${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,7)}`;
+  const pad=n=>String(n).padStart(2,'0');
+  const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+  const addDays=(base,n)=>{const d=new Date(`${base}T12:00:00`);d.setDate(d.getDate()+n);return iso(d)};
+  const daysBetween=(a,b)=>Math.round((new Date(`${b}T12:00:00`)-new Date(`${a}T12:00:00`))/86400000);
+  const fmtDate = value => TaskRepeat.validDate(value) ? `${value.slice(0,4)}年${Number(value.slice(5,7))}月${Number(value.slice(8,10))}日` : '—';
+  const money=n=>`¥${Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2})}`;
+  const typeNames={litigation:'诉讼',nonlitigation:'非诉',other:'其他'};
+  const statusNames={active:'进行中',pending:'待完结',archived:'已归档'};
+  const eventNames={hearing:'开庭',seal:'续封／查封',deadline:'期限',task:'待办',meeting:'会见',other:'其他'};
+  const eventColors={hearing:'#c43d3d',seal:'#a56e12',deadline:'#356fae',task:'#287a56',meeting:'#7658b8',other:'#8495aa'};
+  const priorityColors={high:'#c43d3d',normal:'#356fae',low:'#8495aa'};
+
+  function seed(){
+    return {version:1,cases:[],events:[],tasks:[],settings:{pageSize:50},updatedAt:new Date().toISOString()};
+  }
+
+  function load(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return seed();const d=JSON.parse(raw);if(!d||!Array.isArray(d.cases)||!Array.isArray(d.events)||!Array.isArray(d.tasks))throw new Error('数据格式不正确');return d}catch(err){console.error(err);toast('读取本地数据失败，已载入演示数据');return seed()}}
+  function normalizeData(d){if(d.fragments===undefined)d.fragments=[];if(!Array.isArray(d.fragments))throw new Error('星光碎片数据格式不正确');d.events.forEach(x=>{if(x.remindBefore===undefined)x.remindBefore=1440;if(!x.id)x.id=uid('event')});d.tasks.forEach(x=>{if(x.plannedAt)x.inToday=!x.done&&x.plannedAt.slice(0,10)===today();if(x.inToday===undefined)x.inToday=!x.done&&x.dueDate===today();if(!x.id)x.id=uid('task')});d.cases.forEach(c=>{c.logs=Array.isArray(c.logs)?c.logs:[];c.logs.forEach(l=>{if(!l.id)l.id=uid('log');delete l.worker});if(!Array.isArray(c.contactPeople))c.contactPeople=contactsOf(c).filter(x=>x.name||x.phone);['caseManager','caseManagerPhone','otherHandlers','judge','judgePhone','assistant','assistantPhone','clerk','clerkPhone','otherContacts','handlers','contacts'].forEach(k=>delete c[k]);['issues','evidenceNotes','analysisGoals'].forEach(k=>{if(c[k]===undefined)c[k]=''})});return d}
+  function loadCloudSyncSettings(){try{const raw=localStorage.getItem(CLOUD_SYNC_KEY);if(!raw)return {endpoint:'',token:'',auto:false,lastSyncedAt:'',lastError:''};const d=JSON.parse(raw);return {endpoint:String(d.endpoint||'').trim(),token:String(d.token||'').trim(),auto:!!d.auto,lastSyncedAt:String(d.lastSyncedAt||'').trim(),lastError:String(d.lastError||'').trim()}}catch(err){console.error(err);return {endpoint:'',token:'',auto:false,lastSyncedAt:'',lastError:''}}}
+  let cloudSync=loadCloudSyncSettings();
+  let data=normalizeData(load());
+  let remoteRevision=0;
+  let remoteReady=false;
+  let remoteSaving=false;
+  let remoteQueued=false;
+  let ui={view:'dashboard',caseType:'all',caseArchive:false,caseStatus:'all',caseQuery:'',caseSort:'updated-desc',selectedCaseId:null,detailTab:'summary',calendarDate:new Date(),selectedDate:today()};
+  const dialog=$('#appDialog');
+  let cloudSyncRunning=false;
+  let cloudSyncQueued=false;
+
+  function persistCloudSyncSettings(){try{localStorage.setItem(CLOUD_SYNC_KEY,JSON.stringify(cloudSync))}catch(err){console.error(err)}}
+  function save(msg){TaskRepeat.materialize(data,today());data.updatedAt=new Date().toISOString();try{localStorage.setItem(STORAGE_KEY+'_dirty','1');localStorage.setItem(STORAGE_KEY,JSON.stringify(data));if(msg)toast(msg)}catch(err){console.error(err);toast('本地缓存保存失败：浏览器可能禁止本地存储',5000)}renderAll();queueRemoteSave()}
+  function queueRemoteSave(){if(!remoteReady)return;if(remoteSaving){remoteQueued=true;return}remoteSaving=true;queueMicrotask(pushRemoteWorkspace)}
+  async function pushRemoteWorkspace(){remoteQueued=false;try{const resp=await fetch('/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json','X-Workbench-UI':'1'},body:JSON.stringify({workspace:data,revision:remoteRevision}),cache:'no-store'}),payload=await resp.json();if(resp.status===409){remoteQueued=false;try{localStorage.setItem(CONFLICT_KEY,JSON.stringify(data));localStorage.removeItem(STORAGE_KEY+'_dirty')}catch(err){console.error(err)}data=normalizeData(payload.workspace||seed());remoteRevision=Number(payload.revision||0);localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll();toast('云端数据已更新，本机未同步修改已保留为冲突备份',6000);return}if(!resp.ok)throw new Error(payload.error||`HTTP ${resp.status}`);remoteRevision=Number(payload.revision||remoteRevision);localStorage.setItem(STORAGE_KEY,JSON.stringify(data));if(!remoteQueued)localStorage.removeItem(STORAGE_KEY+'_dirty')}catch(err){console.error(err);toast('暂未同步到云端：修改已保留在本机，联网后会重试；冲突备份可在设置中导出',5500)}finally{remoteSaving=false;if(remoteQueued)queueRemoteSave()}}
+  async function bootstrapRemoteWorkspace(){try{const resp=await fetch('/api/workspace',{cache:'no-store'});if(!resp.ok)throw new Error(`HTTP ${resp.status}`);const payload=await resp.json();if(payload.workspace){try{if(localStorage.getItem(STORAGE_KEY+'_dirty')==='1'){localStorage.setItem(CONFLICT_KEY,JSON.stringify(data));toast('发现未同步本地修改，已保留冲突备份，请在设置中导出核对',8000)}localStorage.removeItem(STORAGE_KEY+'_dirty')}catch(err){console.error(err)}data=normalizeData(payload.workspace);remoteRevision=Number(payload.revision||0);localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll()}remoteReady=true;if(!payload.workspace)queueRemoteSave();else toast('已连接云端工作台',2600)}catch(err){console.error(err);toast('暂未连接云端，当前以本机缓存模式运行',5000)}}
+  function toast(message,ms=2600){const n=document.createElement('div');n.className='toast';n.textContent=message;$('#toastWrap').append(n);setTimeout(()=>n.remove(),ms)}
+  function caseById(id){return data.cases.find(c=>c.id===id)}
+  function eventsForDate(date){const ev=data.events.filter(x=>x.date===date);const tasks=data.tasks.filter(x=>x.dueDate===date).map(x=>({id:x.id,type:'task',date:x.dueDate,time:'',title:x.title,caseId:x.caseId,done:x.done,isTask:true}));return [...ev,...tasks].sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'))}
+  function caseDeadlines(c){const rows=[...data.events.filter(e=>e.caseId===c.id&&!e.done&&['hearing','seal'].includes(e.type)).map(e=>({type:e.type,date:e.date,label:e.type==='hearing'?'开庭':'查封到期'})),{type:'hearing',date:c.hearingDate,label:'开庭'},{type:'seal',date:c.sealDate,label:'续封'}];return rows.filter((x,i)=>x.date&&!rows.slice(0,i).some(y=>y.type===x.type&&y.date===x.date)).sort((a,b)=>a.date.localeCompare(b.date))}
+
+  function renderAll(){renderNav();renderDashboard();renderCases();renderFragments()}
+  function renderFragments(){
+    const fragments = [...data.fragments].sort((a,b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    $('#fragmentCount').textContent = fragments.length ? fragments.length + ' 条' : '';
+    $('#fragmentList').innerHTML = fragments.length ? fragments.map(fragment => {
+      const stamp = fragment.updatedAt || fragment.createdAt;
+      const date = new Date(stamp);
+      const time = Number.isNaN(date.getTime()) ? '时间未记录' : new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Shanghai'}).format(date);
+      return `<article class="fragment-entry" data-fragment-id="${esc(fragment.id)}"><div class="fragment-content">${esc(fragment.content)}</div><div class="fragment-meta"><time>${fragment.updatedAt !== fragment.createdAt ? '更新于 ' : ''}${esc(time)}</time><button type="button" class="btn small" data-action="edit-fragment" data-id="${esc(fragment.id)}">编辑</button><button type="button" class="btn small danger" data-action="delete-fragment" data-id="${esc(fragment.id)}">删除</button></div></article>`;
+    }).join('') : '<div class="empty">把一闪而过的想法，留在这里。</div>';
+  }
+
+  const fragmentDraftKey = STORAGE_KEY + '_fragment_draft_v1';
+  function rememberFragmentDraft(){
+    try{
+      localStorage.setItem(fragmentDraftKey,JSON.stringify({id:$('#fragmentId').value,content:$('#fragmentContent').value}));
+      $('#fragmentDraftStatus').textContent = '草稿已暂存本机，保存后同步';
+    }catch{
+      $('#fragmentDraftStatus').textContent = '草稿暂存失败，请及时保存';
+    }
+  }
+  function resetFragmentEditor(){
+    $('#fragmentForm').reset();
+    $('#fragmentId').value = '';
+    $('#fragmentLabel').textContent = '记录此刻的想法';
+    $('#fragmentCancel').hidden = true;
+    $('#fragmentDraftStatus').textContent = '点击保存后随工作台同步';
+    try{localStorage.removeItem(fragmentDraftKey)}catch{}
+  }
+  function editFragment(id){
+    const fragment = data.fragments.find(item => item.id === id);
+    if(!fragment)return;
+    const current = data.fragments.find(item => item.id === $('#fragmentId').value);
+    const draft = $('#fragmentContent').value;
+    if(draft.trim() && draft !== current?.content && !confirm('当前有未保存的草稿，是否放弃草稿并编辑这条碎片？'))return;
+    $('#fragmentId').value = id;
+    $('#fragmentContent').value = fragment.content;
+    $('#fragmentLabel').textContent = '编辑星光碎片';
+    $('#fragmentCancel').hidden = false;
+    rememberFragmentDraft();
+    $('#fragmentContent').scrollIntoView({block:'center'});
+    $('#fragmentContent').focus({preventScroll:true});
+  }
+  function saveFragment(event){
+    event.preventDefault();
+    const content = $('#fragmentContent').value.trim();
+    if(!content){toast('请先写下一点想法');return}
+    const id = $('#fragmentId').value;
+    const existing = data.fragments.find(item => item.id === id);
+    if(id && !existing){toast('原碎片已变化，请复制草稿后另存一条新碎片');return}
+    const stamp = new Date().toISOString();
+    if(existing)Object.assign(existing,{content,updatedAt:stamp});
+    else data.fragments.unshift({id:uid('fragment'),content,createdAt:stamp,updatedAt:stamp});
+    save('碎片已保存，正在同步');
+    resetFragmentEditor();
+  }
+  function deleteFragment(id){
+    if(!data.fragments.some(item => item.id === id) || !confirm('确定删除这条星光碎片吗？'))return;
+    data.fragments = data.fragments.filter(item => item.id !== id);
+    if($('#fragmentId').value === id)resetFragmentEditor();
+    save('碎片已删除');
+  }
+  $('#fragmentForm').addEventListener('submit',saveFragment);
+  $('#fragmentContent').addEventListener('input',rememberFragmentDraft);
+  try{
+    const draft = JSON.parse(localStorage.getItem(fragmentDraftKey) || 'null');
+    if(draft && typeof draft.content === 'string'){
+      $('#fragmentContent').value = draft.content;
+      $('#fragmentId').value = typeof draft.id === 'string' ? draft.id : '';
+      $('#fragmentCancel').hidden = !$('#fragmentId').value;
+      $('#fragmentLabel').textContent = $('#fragmentId').value ? '编辑星光碎片' : '记录此刻的想法';
+      $('#fragmentDraftStatus').textContent = '已恢复本机草稿，保存后同步';
+    }
+  }catch{}
+
+  function renderNav(){
+    const current=data.cases.filter(x=>x.status!=='archived');$('#navArchivedCount').textContent=data.cases.length-current.length;$('#navAllCount').textContent=current.length;$('#navLitCount').textContent=current.filter(x=>x.type==='litigation').length;$('#navNonCount').textContent=current.filter(x=>x.type==='nonlitigation').length;$('#navSealCount').textContent=CaseSchedule.nodes(data,'seal').length;$('#navHearingCount').textContent=CaseSchedule.nodes(data,'hearing').length;
+    $('#navTaskCount').textContent=data.tasks.filter(x=>!x.done).length;$('#navTodayCount').textContent=eventsForDate(today()).filter(x=>!x.done).length;$('#navReminderCount').textContent=data.events.filter(x=>!x.done&&x.date>=today()&&Number(x.remindBefore)>=0).length;
+  }
+  function renderDashboard(){
+    const now=new Date();$('#todayText').textContent=new Intl.DateTimeFormat('zh-CN',{dateStyle:'full',timeZone:'Asia/Shanghai'}).format(now);
+    const t=today();const overdue=[...data.events.filter(x=>!x.done&&x.date<t),...data.tasks.filter(x=>!x.done&&x.dueDate&&x.dueDate<t)];
+    $('#alertBar').classList.toggle('hidden',!overdue.length);const oldestDate=overdue.map(x=>x.date||x.dueDate).sort()[0];$('#alertText').innerHTML=overdue.length?`<strong>${overdue.length} 项已超期</strong> · 最早为 ${fmtDate(oldestDate)}`:'';
+    const openTasks=data.tasks.filter(x=>!x.done);const within=days=>[...data.events.filter(x=>!x.done&&daysBetween(t,x.date)>=0&&daysBetween(t,x.date)<=days),...openTasks.filter(x=>x.dueDate&&daysBetween(t,x.dueDate)>=0&&daysBetween(t,x.dueDate)<=days)];const ten=within(10),thirty=within(30);const hearings=scheduleWindow('hearing'),seals=scheduleWindow('seal');
+    $('#kpiGrid').innerHTML=[['tasks',openTasks.length,'全部待办事项','未完成待办汇总','#356fae'],['ten',ten.length,'十日内事项','未来 10 天需处理','#287a56'],['thirty',thirty.length,'三十日内事项','未来 30 天需处理','#7658b8'],['hearings',hearings.length,'开庭35日内','案件开庭节点','#c43d3d'],['seals',seals.length,'续封35日内','查封期限预警','#94600d']].map(x=>`<div class="kpi" role="button" data-filter="${x[0]}" style="--tone:${x[4]}" tabindex="0"><div class="label">${x[2]}</div><div class="value">${x[1]}</div><div class="sub">${x[3]}</div></div>`).join('');
+    renderCalendar();renderDailyAgenda();renderHearings();
+  }
+  function renderCalendar(){
+    const y=ui.calendarDate.getFullYear(),m=ui.calendarDate.getMonth();$('#calendarMonth').textContent=`${y} 年 ${m+1} 月`;const leadingBlanks=(new Date(y,m,1).getDay()+6)%7,count=new Date(y,m+1,0).getDate();let html='';
+    for(let i=0;i<leadingBlanks;i++)html+='<div class="cal-day blank" aria-hidden="true"></div>';
+    for(let d=1;d<=count;d++){const ds=`${y}-${pad(m+1)}-${pad(d)}`,evs=eventsForDate(ds);const cls=`cal-day${ds===today()?' today':''}${ds===ui.selectedDate?' selected':''}`;html+=`<div class="${cls}" data-date="${ds}" role="button" tabindex="0" aria-label="${fmtDate(ds)}，${evs.length}项事项"><span class="day-num">${d}</span>${evs.length?`<span class="cal-count">${evs.length}</span><div class="cal-events">${evs.slice(0,8).map(e=>`<i class="cal-event-dot" style="--dot:${eventColors[e.type]||eventColors.other}" title="${esc(e.title)}"></i>`).join('')}</div>`:''}</div>`}
+    $('#calendarGrid').innerHTML=html;
+  }
+  function eventRow(e){const c=caseById(e.caseId),date=e.date||e.dueDate,over=!e.done&&(e.date||e.dueDate)<today(),editable=e.id&&!String(e.id).startsWith('case_deadline_');return `<div class="event-item"><div class="event-icon" style="color:${eventColors[e.type]};background:${eventColors[e.type]}18">${icon(e.type==='task'?'check':'clock')}</div><div class="event-main"><div class="event-title">${esc(e.time?e.time+' '+e.title:e.title)}</div><div class="event-meta">${date?fmtDate(date)+' · ':''}${c?esc(c.name):'个人事项'}${e.notes?' · '+esc(e.notes):''}</div></div><span class="event-badge${over?' overdue':''}">${e.done?'已完成':over?'已超期':esc(eventNames[e.type]||'事项')}</span>${editable?`<div class="event-actions"><button class="btn icon-only small" data-action="${e.isTask?'edit-task':'edit-event'}" data-id="${e.id}" aria-label="编辑事项" title="编辑">${icon('edit')}</button><button class="btn icon-only small danger" data-action="${e.isTask?'delete-task':'delete-event'}" data-id="${e.id}" aria-label="删除事项" title="删除">${icon('trash')}</button></div>`:''}</div>`}
+  function renderHearings(){const list=data.events.filter(x=>x.type==='hearing'&&!x.done&&x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);$('#recentHearings').innerHTML=list.length?list.map(x=>{const diff=daysBetween(today(),x.date),c=caseById(x.caseId);return `<div class="hearing-item"><time class="date-tile" datetime="${esc(x.date)}"><small>${esc(x.date.slice(0,4))}年</small><small>${Number(x.date.slice(5,7))}月</small><b>${Number(x.date.slice(8,10))}日</b></time><div class="event-main"><div class="event-title">${esc(x.time?x.time+' '+x.title:x.title)}</div><div class="event-meta">${c?esc(c.name):'未关联案件'}${x.notes?' · '+esc(x.notes):''}</div></div><span class="countdown">${diff===0?'今天':diff+' 天后'}</span></div>`}).join(''):'<div class="empty">近期暂无开庭安排</div>'}
+  function isTodayTask(x){return x.todaySection==='first'||x.todaySection==='today'||x.inToday||(x.repeatId&&x.dueDate===today())}
+  function renderDailyAgenda(){
+    const date = ui.selectedDate;
+    const viewingToday = date === today();
+    const completed = task => task.done || task.status === 'completed';
+    const first = data.tasks.filter(task => !completed(task) && task.todaySection === 'first')
+      .sort((a,b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+    const priorityIds = new Set(first.map(task => task.id));
+    // Filter original records once so due-date and manual Today membership cannot duplicate a task.
+    const tasks = data.tasks.filter(task => !priorityIds.has(task.id) && (
+      task.dueDate === date || task.plannedAt?.slice(0,10) === date ||
+      (viewingToday && !completed(task) && isTodayTask(task))
+    )).sort((a,b) => Number(completed(a)) - Number(completed(b)) ||
+      (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+    const events = eventsForDate(date).filter(event => !event.isTask);
+    const selected = new Date(date + 'T12:00:00');
+    $('#dailyAgendaTitle').textContent = viewingToday ? '今日事项' : '当日事项';
+    $('#selectedDateTitle').textContent = `${fmtDate(date)} 周${'日一二三四五六'[selected.getDay()]}`;
+    $('#firstPriorityCount').textContent = first.length + ' 项';
+    $('#firstPriorityTasks').innerHTML = first.length ? first.map(task => taskRow(task,'first')).join('') :
+      '<div class="empty">点击今日事项中的 ↑，将事项放到这里优先处理</div>';
+    $('#todayTasks').innerHTML = tasks.map(task => taskRow(
+      task, viewingToday && !completed(task) ? 'today' : 'default'
+    )).join('');
+    $('#selectedEvents').innerHTML = events.map(eventRow).join('');
+    $('#dailyAgendaEmpty').hidden = tasks.length + events.length > 0;
+  }
+  function moveTodayTask(id,section){
+    const x=data.tasks.find(t=>t.id===id);if(!x||x.done||x.status==='completed')return;
+    x.todaySection=section;x.inToday=true;
+    if(section === 'today'){ui.selectedDate=today();ui.calendarDate=new Date();}
+    save(section==='first'?'已移到第一优先事项':'已退回今日待办');
+    requestAnimationFrame(()=>$$('.task-move').find(button=>button.dataset.id===id)?.focus());
+  }
+  function taskRow(x,context='default'){const done=x.done||x.status==='completed';const c=caseById(x.caseId),todayAction=context==='all'?`<button class="btn small" data-action="add-to-today" data-id="${x.id}" ${isTodayTask(x)?'disabled':''}>${x.todaySection==='first'?'已列为优先':isTodayTask(x)?'已加入今日':'加入今日'}</button>`:'';return `<div class="task-item${done?' done':''}" data-task-id="${x.id}"><span class="priority" style="--tone:${priorityColors[x.priority]||priorityColors.normal}"></span><input class="task-check" type="checkbox" ${done?'checked':''} data-action="toggle-task" data-id="${x.id}" aria-label="完成待办"><div class="event-main"><div class="event-title">${esc(x.title)}${x.todaySection==='first'?'<span class="today-link"> · 第一优先</span>':isTodayTask(x)?'<span class="today-link"> · 今日</span>':''}</div><div class="event-meta">${x.dueDate?fmtDate(x.dueDate):'无期限'}${c?' · '+esc(c.name):''}${x.plannedAt?' · 计划 '+esc(x.plannedAt.slice(0,16).replace('T',' ')):''}${x.status==='pending_review'?' · 待你检查':''}${x.repeatId?' · '+esc(TaskRepeat.description(TaskRepeat.ruleFor(data,x))):''}</div></div>${todayAction}${['today','first'].includes(context)?`<button type="button" class="btn icon-only small task-move" data-action="${context==='first'?'demote-task':'promote-task'}" data-id="${esc(x.id)}" aria-label="${context==='first'?'退回今日待办':'移到第一优先事项'}" title="${context==='first'?'退回今日待办':'移到第一优先事项'}">${context==='first'?'↓':'↑'}</button>`:''}<div class="task-actions"><button class="btn icon-only small" data-action="edit-task" data-id="${x.id}" aria-label="编辑待办">${icon('edit')}</button><button class="btn icon-only small danger" data-action="delete-task" data-id="${x.id}" aria-label="删除待办">${icon('trash')}</button></div></div>`}
+
+  function caseMatchesFilters(c){if(!['seal','hearing'].includes(ui.caseType)&&(ui.caseArchive?c.status!=='archived':c.status==='archived'))return false;if(!['all','seal','hearing'].includes(ui.caseType)&&c.type!==ui.caseType)return false;if(ui.caseStatus!=='all'&&c.status!==ui.caseStatus)return false;const q=ui.caseQuery.trim().toLowerCase();if(!q)return true;return [c.name,c.caseNo,c.court,c.ourParty,c.opponent,c.nextAction,c.hearingLocation,c.summary,c.issues,...partiesOf(c,'our').flatMap(p=>Object.values(p)),...partiesOf(c,'opponent').flatMap(p=>Object.values(p)),...contactsOf(c).flatMap(p=>Object.values(p))].join(' ').toLowerCase().includes(q)}
+  function filteredCases(){const list=data.cases.filter(caseMatchesFilters);if(ui.caseSort==='custom')return list;if(ui.caseSort==='name-asc')list.sort((a,b)=>(a.name||'').localeCompare(b.name||'','zh-CN'));else if(ui.caseSort==='name-desc')list.sort((a,b)=>(b.name||'').localeCompare(a.name||'','zh-CN'));else if(ui.caseSort==='stage-asc')list.sort((a,b)=>(a.stage||'').localeCompare(b.stage||'','zh-CN'));else if(ui.caseSort==='status-asc')list.sort((a,b)=>(a.status||'').localeCompare(b.status||'','zh-CN'));else if(ui.caseSort==='deadline-asc')list.sort((a,b)=>(caseDeadlines(a)[0]?.date||'9999').localeCompare(caseDeadlines(b)[0]?.date||'9999'));else list.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));return list}
+  function recentCaseProgress(c){const logs=[...(c.logs||[])].filter(x=>x.date&&x.content).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>({date:x.date,label:x.type||'工作记录',title:x.content,kind:'log'}));if(logs.length>=3)return logs.slice(0,3);const future=data.events.filter(x=>x.caseId===c.id&&!x.done&&x.date>=today()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))),past=data.events.filter(x=>x.caseId===c.id&&(x.done||x.date<today())).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))),events=[...future,...past].map(x=>({date:x.date,label:eventNames[x.type]||'日程',title:x.title,kind:'event'}));const used=new Set(logs.map(x=>`${x.date}|${x.title}`));return [...logs,...events.filter(x=>!used.has(`${x.date}|${x.title}`))].slice(0,3)}
+  function renderCases(){
+    const schedule=['seal','hearing'].includes(ui.caseType),table=$('#caseTableBody').closest('table');
+    table.classList.toggle('schedule-table',schedule);
+    $('#casesView h1').textContent=schedule?(ui.caseType==='seal'?'查封期限':'开庭日期'):'案件记录';
+    const heads=schedule?['案件／案号','日期／时间',ui.caseType==='seal'?'查封财产／备注':'开庭地点／庭室','状态／提醒']:['案件／事务','承办与联系','重要期限','当前进展（最近三项记录）'];
+    table.querySelectorAll('thead th').forEach((th,i)=>th.textContent=heads[i]);
+    $('#sortCases').disabled=schedule;
+    if(schedule){renderScheduleCases(ui.caseType);return}
+
+    const list=filteredCases();$('#caseResultCount').textContent=`共 ${list.length} 条记录`;
+    $('#caseTableBody').innerHTML=list.length?list.map(c=>{const deadlines=caseDeadlines(c),contacts=contactsOf(c).filter(x=>x.name||x.phone),progress=recentCaseProgress(c),order=ui.caseSort==='custom'?`<span class="order-tools"><button class="btn small" data-action="move-case" data-id="${c.id}" data-dir="up" title="上移" aria-label="上移案件">↑</button><button class="btn small" data-action="move-case" data-id="${c.id}" data-dir="down" title="下移" aria-label="下移案件">↓</button></span>`:'';return `<tr data-case-id="${c.id}" tabindex="0" title="双击查阅案件记录" aria-label="双击查阅：${esc(c.name)}"><td><div class="case-name">${esc(c.name)}${order}</div><div class="case-no">${esc(c.caseNo||'未填写案号')}</div><div class="badges"><span class="badge">${typeNames[c.type]}</span>${c.stage?`<span class="badge">${esc(c.stage)}</span>`:''}<span class="badge status-${c.status}">${statusNames[c.status]}</span></div></td><td>${contacts.length?contacts.slice(0,3).map(x=>`<div class="staff-line">${esc(x.name||'联系人')}${x.phone?` · ${esc(x.phone)}`:''}</div>`).join(''):'<div class="staff-line">未填写</div>'}</td><td>${deadlines.length?deadlines.map(x=>`<div class="deadline-line${x.date<=addDays(today(),7)&&x.date>=today()?' hot':''}">${x.label} ${fmtDate(x.date)}</div>`).join(''):'<div class="deadline-line">暂无期限节点</div>'}</td><td><div class="next-action">${esc(c.nextAction||'暂无下一步计划')}</div><div class="progress-list">${progress.length?progress.map(x=>`<div class="progress-entry"><time datetime="${esc(x.date)}">${fmtDate(x.date)}</time><span>${esc(x.label)} · ${esc(x.title)}</span></div>`).join(''):'<div class="progress-line">暂无工作记录或日程</div>'}</div></td></tr>`}).join(''):'<tr><td colspan="4"><div class="empty">没有符合条件的案件记录</div></td></tr>';
+  }
+  function openCaseDetail(id){const c=caseById(id);if(!c)return;ui.selectedCaseId=id;const tabs=[['summary','摘要'],['logs','工作记录'],['timeline','时间节点'],['fees','律师费']];modal(`案件记录 · ${esc(c.name)}`,`<div class="detail-head"><div class="detail-head-top"><div><span class="badge">${typeNames[c.type]}</span> <span class="badge status-${c.status}">${statusNames[c.status]}</span></div><div class="detail-sub">${esc(c.caseNo||'未填写案号')} · 更新于 ${fmtDate((c.updatedAt||'').slice(0,10))}</div></div><div class="detail-actions"><button class="btn small" data-action="edit-case" data-id="${c.id}">${icon('edit')}编辑案件</button><button class="btn small" data-action="add-log" data-id="${c.id}">${icon('plus')}记录进展</button><button class="btn small" data-action="import-logs" data-id="${c.id}">${icon('upload')}批量导入</button><button class="btn small" data-action="export-case-ai" data-id="${c.id}">${icon('download')}导出给 AI</button><button class="btn small primary" data-action="open-case-share" data-id="${c.id}">${icon('send')}发送到企微</button><button class="btn small" data-action="print-case">${icon('print')}打印</button><button class="btn small" data-action="archive-case" data-id="${c.id}">${c.status==='archived'?'恢复案件':'归档案件'}</button><button class="btn small danger" data-action="delete-case" data-id="${c.id}">${icon('trash')}删除案件</button></div></div><div class="detail-tabs">${tabs.map(t=>`<button class="detail-tab${ui.detailTab===t[0]?' active':''}" data-detail-tab="${t[0]}">${t[1]}</button>`).join('')}</div><div class="detail-body">${detailBody(c)}</div>`,`<button class="btn" data-action="close-dialog">关闭</button>`,true)}
+  function detailBody(c){
+    if(ui.detailTab==='logs'){const logs=[...(c.logs||[])].sort((a,b)=>b.date.localeCompare(a.date)),total=logs.reduce((sum,l)=>sum+Number(l.hours||0),0);return `${c.type==='nonlitigation'?`<div class="reminder-note">累计记录工时 <strong>${total.toLocaleString('zh-CN',{maximumFractionDigits:2})} 小时</strong>，可从案件列表导出工作报告。</div>`:''}${logs.length?logs.map(l=>`<div class="log-item"><div class="log-main"><div class="log-date">${fmtDate(l.date)} · ${esc(l.type||'工作记录')}${l.source==='user_report'?' · 来源：用户报告（未独立核实）':''} ${Number(l.hours||0)>0?`<span class="hours-badge">${Number(l.hours).toLocaleString('zh-CN',{maximumFractionDigits:2})} 小时</span>`:''}</div><div class="log-content">${esc(l.content)}</div></div><div class="log-actions" aria-label="工作记录操作"><button class="btn icon-only small" data-action="edit-log" data-id="${l.id}" data-case-id="${c.id}" aria-label="编辑工作记录" title="编辑">${icon('edit')}</button><button class="btn icon-only small danger" data-action="delete-log" data-id="${l.id}" data-case-id="${c.id}" aria-label="删除工作记录" title="删除">${icon('trash')}</button></div></div>`).join(''):'<div class="empty">暂无工作记录</div>'}`}
+    if(ui.detailTab==='timeline'){const arr=[...data.events.filter(x=>x.caseId===c.id)];caseDeadlines(c).forEach((x,i)=>{if(!arr.some(e=>e.type===x.type&&e.date===x.date))arr.push({id:'case_deadline_'+i,type:x.type,date:x.date,title:x.label,done:false})});arr.sort((a,b)=>a.date.localeCompare(b.date));return arr.length?arr.map(eventRow).join(''):'<div class="empty">暂无时间节点</div>'}
+    if(ui.detailTab==='fees'){const pct=Math.min(100,Math.round((Number(c.paid||0)/Math.max(1,Number(c.fee||0)))*100));return `<div class="money-grid"><div class="money-box"><small>律师费约定</small><b>${money(c.fee)}</b></div><div class="money-box"><small>已到账</small><b>${money(c.paid)}</b></div></div><div class="section-title">到账进度 ${pct}%</div><div class="progress-bar"><span style="width:${pct}%"></span></div><div class="info-row"><dt>待收金额</dt><dd>${money(Math.max(0,Number(c.fee||0)-Number(c.paid||0)))}</dd></div>`}
+    const partyText=side=>partiesOf(c,side).filter(p=>p.name||p.role||p.phone).map(p=>[esc(p.name),p.role&&`（${esc(p.role)}）`,p.phone&&` · ${esc(p.phone)}`].filter(Boolean).join('')).join('<br>')||'—',contactText=contactsOf(c).filter(x=>x.name||x.phone).map(x=>`${esc(x.name||'联系人')}${x.phone?' · '+esc(x.phone):''}`).join('<br>')||'—';
+    return `<div class="section-title">基本信息</div><dl><div class="info-row"><dt>案号／编号</dt><dd>${esc(c.caseNo||'—')}</dd></div><div class="info-row"><dt>法院／机构</dt><dd>${esc(c.court||'—')}</dd></div><div class="info-row"><dt>阶段</dt><dd>${esc(c.stage||'—')}</dd></div><div class="info-row"><dt>我方当事人</dt><dd>${partyText('our')}</dd></div><div class="info-row"><dt>对方当事人</dt><dd>${partyText('opponent')}</dd></div></dl><div class="section-title">案件摘要与 AI 分析素材</div><div class="info-row"><dt>主要案情</dt><dd>${esc(c.summary||'—')}</dd></div><div class="info-row"><dt>争议焦点</dt><dd>${esc(c.issues||'—')}</dd></div><div class="info-row"><dt>主要证据</dt><dd>${esc(c.evidenceNotes||'—')}</dd></div><div class="info-row"><dt>分析目标</dt><dd>${esc(c.analysisGoals||'—')}</dd></div><div class="info-row"><dt>下一步</dt><dd>${esc(c.nextAction||'—')}</dd></div><div class="section-title">承办与联系信息</div><div class="info-row"><dt>联系人</dt><dd>${contactText}</dd></div><div class="section-title">重要期限</div>${c.hearingDate?`<div class="info-row"><dt>开庭</dt><dd>${fmtDate(c.hearingDate)}${c.hearingTime?' '+esc(c.hearingTime):''}${c.hearingLocation?' · '+esc(c.hearingLocation):''}${c.hearingCourtroom?' · '+esc(c.hearingCourtroom):''}</dd></div>`:''}${sealAssetsOf(c).map(a=>`<div class="info-row"><dt>查封／续封</dt><dd>${a.date?fmtDate(a.date):'未填日期'}${a.note?' · '+esc(a.note):''}</dd></div>`).join('')}${!c.hearingDate&&!sealAssetsOf(c).length?'<div class="info-row"><dt>期限</dt><dd>暂无</dd></div>':''}`
+  }
+
+  let summonsPlan = null;
+  let summonsDraft = '';
+  function openSummonsImport() {
+    modal('导入传票识别结果', `<div class="reminder-note">把 PDF 传票发给 Codex 或其他 Agent，核对原件后，将生成的 JSON 粘贴或选择文件导入。下一步会核对案号、时间、地点、庭室及提醒，确认后写入案件摘要。</div><form id="summonsForm"><div class="field full" style="margin-top:12px"><label>Agent 识别结果（JSON）</label><textarea name="payload" rows="12" required placeholder='{"caseNo":"（2026）…号","date":"2026-12-01","time":"09:30",…}'></textarea></div><div class="field full"><label>或选择识别结果文件</label><input type="file" id="summonsJson" accept=".json,application/json"></div></form>`, `<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="preview-summons">核对识别结果</button>`, true);
+    $('#summonsJson').addEventListener('change', async e => {const file=e.target.files[0];if(file){if(file.size>65536){toast('识别结果过大，请只保留传票字段和原文摘录');return}$('#summonsForm textarea').value=await file.text()}});
+    $('#summonsForm textarea').value=summonsDraft;
+  }
+  async function previewSummons() {
+    try {
+      summonsDraft=$('#summonsForm textarea').value;
+      const input=JSON.parse(summonsDraft);
+      if (!remoteReady) throw new Error('请先连接云端工作台，再导入传票，以便核对最新案件和日程');
+      if (remoteSaving || remoteQueued || localStorage.getItem(STORAGE_KEY+'_dirty')==='1') throw new Error('现有修改正在同步，请稍后再核对');
+      const response=await fetch('/api/summons/preview',{method:'POST',headers:{'Content-Type':'application/json','X-Workbench-UI':'1'},body:JSON.stringify({input})});
+      const plan=await response.json(); if(!response.ok)throw new Error(plan.error||'核对失败');
+      if(!plan.ok)throw new Error(plan.errors.join('；')+(plan.candidates.length>1?'；候选：'+plan.candidates.map(c=>c.name+'（'+c.id+'）').join('、'):''));
+      summonsPlan=plan;
+      const p=plan.input,rows=[['关联案件',plan.caseName],['案号',p.caseNo],['开庭时间',p.date+' '+p.time+'（北京时间）'],['地点',p.location],['庭室',p.courtroom||'待核对'],['提醒',leadText(p.remindBefore)],['来源',p.sourceName+' · 第 '+p.sourcePage+' 页'],['原文摘录',p.sourceQuote],['写入摘要',plan.summary],['原排期',p.replaceEventId?'取消所选原日程及其提醒':'保留其他日程']];
+      modal('确认传票与开庭提醒', `${plan.duplicateId?'<div class="reminder-note">该传票排期已经导入，本次不会重复写入。</div>':''}${plan.warnings.length?`<div class="reminder-note">${plan.warnings.map(esc).join('<br>')}</div>`:''}<dl>${rows.map(([k,v])=>`<div class="info-row"><dt>${esc(k)}</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(v)}</dd></div>`).join('')}</dl><div class="reminder-note">确认后更新开庭字段、追加摘要及来源记录，并按上方设置安排企微提醒。提醒由现有云端定时任务发送。</div>`, `<button class="btn" data-action="open-summons">返回修改</button><button class="btn primary" data-action="commit-summons">确认写入</button>`, true);
+    } catch(error) {toast(error.message,6500)}
+  }
+  async function commitSummons(button) {
+    if(!summonsPlan)return;
+    button.disabled=true;
+    try {
+      if(remoteSaving||remoteQueued||localStorage.getItem(STORAGE_KEY+'_dirty')==='1')throw new Error('有修改正在同步，请稍后重试');
+      const response=await fetch('/api/summons/commit',{method:'POST',headers:{'Content-Type':'application/json','X-Workbench-UI':'1'},body:JSON.stringify({input:summonsPlan.input,revision:summonsPlan.revision,planHash:summonsPlan.planHash,confirmed:true})});
+      const result=await response.json();if(!response.ok)throw new Error(result.error||'写入失败');
+      data=normalizeData(result.workspace);remoteRevision=result.revision;localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+      summonsPlan=null;summonsDraft='';closeModal();switchView('cases','hearing');renderAll();toast(result.duplicate?'已存在相同排期，未重复导入':'传票已写入云端：摘要、开庭日程和提醒已更新',5500);
+    } catch(error) {toast(error.message,6500);button.disabled=false}
+  }
+  function renderScheduleCases(type) {
+    const rows=CaseSchedule.nodes(data,type).filter(e=>{const c=caseById(e.caseId);return c?caseMatchesFilters(c):ui.caseStatus==='all'&&[e.caseName,e.notes,e.title].join(' ').toLowerCase().includes(ui.caseQuery.trim().toLowerCase())});
+    $('#caseResultCount').textContent=`共 ${rows.length} 项${type==='hearing'?'开庭安排':'查封期限'}（含历史记录）`;
+    $('#caseTableBody').innerHTML=rows.length?rows.map(e=>`<tr data-case-id="${esc(e.caseId)}" tabindex="0" aria-label="查看${esc(e.caseName)}"><td><div class="case-name">${esc(e.caseName)}${e.status==='archived'?'<span class="badge status-archived">已归档</span>':''}</div><div class="case-no">${esc(e.caseNo||'未填写案号')}</div></td><td><div class="deadline-line">${esc(e.date)}</div>${esc(e.time||'时间未填写')}</td><td style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.notes||'未填写')}</td><td><div>${e.cancelled?'已取消':e.done?'已完成':e.date<today()?'历史日期':'待办理'}</div><div class="case-no">${e.fieldOnly?'来自案件字段':Number(e.remindBefore)>=0?leadText(e.remindBefore)+(e.notifiedAt?' · 已发送':''):'未启用提醒'}</div><button class="btn small" data-action="${e.fieldOnly?'edit-case':'edit-event'}" data-id="${esc(e.fieldOnly?e.caseId:e.id)}">编辑</button></td></tr>`).join(''):'<tr><td colspan="4"><div class="empty">暂无符合条件的记录；已填写的案件日期与关联日历会自动汇总到这里。</div></td></tr>';
+  }
+
+  function modal(title,body,foot='',wide=false){const wasOpen=dialog.open;dialog.classList.toggle('wide',wide);$('#dialogContent').innerHTML=`<div class="modal-head"><h2>${title}</h2><button class="btn icon-only small" data-action="close-dialog" aria-label="关闭">${icon('x')}</button></div><div class="modal-body">${body}</div>${foot?`<div class="modal-foot">${foot}</div>`:''}`;$('#dialogContent').querySelectorAll('.field').forEach((field,i)=>{const label=field.querySelector('label'),control=field.querySelector('input:not([type=hidden]),select,textarea');if(label&&control){control.id=control.id||`modal_field_${i}`;label.htmlFor=control.id}});if(!wasOpen)dialog.showModal();if(!wasOpen)setTimeout(()=>($('#dialogContent').querySelector('[autofocus],input:not([type=hidden]),select,textarea')||$('#dialogContent').querySelector('button'))?.focus(),0)}
+  function closeModal(){dialog.close();dialog.classList.remove('wide');$('#dialogContent').innerHTML=''}
+  function optionsCases(selected=''){return `<option value="">不关联案件</option>${data.cases.filter(c=>c.status!=='archived'||c.id===selected).map(c=>`<option value="${c.id}" ${c.id===selected?'selected':''}>${esc(c.name)}</option>`).join('')}`}
+  function partiesOf(c,side){const key=side==='our'?'ourParties':'opponentParties',legacy=side==='our'?c.ourParty:c.opponent;if(Array.isArray(c[key])&&c[key].length)return c[key];return legacy?[{name:legacy,role:'',phone:''}]:[{name:'',role:'',phone:''}]}
+  function contactsOf(c){if(Array.isArray(c.contactPeople)&&c.contactPeople.length)return c.contactPeople;const result=[],seen=new Set(),push=(name,phone='')=>{name=String(name||'').trim();phone=String(phone||'').trim();if(!name&&!phone)return;const key=name+'|'+phone;if(!seen.has(key)){seen.add(key);result.push({name,phone})}};push(c.caseManager,c.caseManagerPhone);push(c.judge?`法官 ${c.judge}`:'',c.judgePhone);push(c.assistant?`助理 ${c.assistant}`:'',c.assistantPhone);push(c.clerk?`书记员 ${c.clerk}`:'',c.clerkPhone);const phonePattern=/((?:\+?86[-\s]?)?1\d{2}(?:[-\s]?\d{4}){2}|0\d{2,3}[-\s]?\d{7,8})/;[c.handlers,c.otherHandlers,c.contacts,c.otherContacts].filter(Boolean).flatMap(v=>String(v).split(/[；;\n]/)).forEach(s=>{const phone=s.match(phonePattern)?.[1]||'';push(s.replace(phonePattern,'').trim(),phone)});return result.length?result:[{name:'',phone:''}]}
+  function partyRows(side,items){return `<div class="party-list" data-party-list="${side}">${items.map(p=>`<div class="party-row" data-party-row><input data-party-field="name" value="${esc(p.name||'')}" placeholder="姓名／单位" aria-label="当事人姓名或单位"><input data-party-field="role" value="${esc(p.role||'')}" placeholder="身份／诉讼地位" aria-label="当事人身份"><input data-party-field="phone" value="${esc(p.phone||'')}" placeholder="联系电话" aria-label="当事人联系电话"><button type="button" class="btn icon-only small danger" data-action="remove-party-row" aria-label="移除当事人">${icon('x')}</button></div>`).join('')}</div>`}
+  function contactRows(items){return `<div class="contact-list" data-contact-list>${items.map(x=>`<div class="contact-row" data-contact-row><input data-contact-field="name" value="${esc(x.name||'')}" placeholder="如：一审承办法官" aria-label="联系人及其身份"><input type="tel" data-contact-field="phone" value="${esc(x.phone||'')}" placeholder="电话" aria-label="联系人电话"><button type="button" class="btn icon-only small danger" data-action="remove-contact-row" aria-label="移除联系人">${icon('x')}</button></div>`).join('')}</div>`}
+  function openCaseForm(id){
+    const c=id?caseById(id):{type:'litigation',status:'active',stage:'一审',fee:0,paid:0};
+    modal(id?'编辑案件记录':'新建案件记录',`<form id="caseForm"><input type="hidden" name="id" value="${esc(c.id||'')}"><div class="form-grid">
+      <div class="field full"><label class="required">案件／事务名称</label><input name="name" required value="${esc(c.name||'')}" placeholder="如：张三诉李四买卖合同纠纷"></div>
+      <div class="field"><label>案号／项目编号</label><input name="caseNo" value="${esc(c.caseNo||'')}"></div><div class="field"><label>法院／机构</label><input name="court" value="${esc(c.court||'')}"></div>
+      <div class="field"><label class="required">类型</label><select name="type"><option value="litigation" ${c.type==='litigation'?'selected':''}>诉讼</option><option value="nonlitigation" ${c.type==='nonlitigation'?'selected':''}>非诉</option><option value="other" ${c.type==='other'?'selected':''}>其他</option></select></div><div class="field"><label class="required">状态</label><select name="status"><option value="active" ${c.status==='active'?'selected':''}>进行中</option><option value="pending" ${c.status==='pending'?'selected':''}>待完结</option><option value="archived" ${c.status==='archived'?'selected':''}>已归档</option></select></div>
+      <div class="field"><label>案件阶段</label><input name="stage" value="${esc(c.stage||'')}" placeholder="自行填写，如：一审、执行、合同审查阶段"></div><div class="field"><label>开庭日期</label><input type="date" name="hearingDate" value="${esc(c.hearingDate||'')}"></div>
+      <div class="field"><label>开庭时间</label><input type="time" name="hearingTime" value="${esc(c.hearingTime||data.events.find(e=>e.caseId===c.id&&e.source==='case'&&e.type==='hearing')?.time||'')}"></div><div class="field"><label>开庭地点</label><input name="hearingLocation" value="${esc(c.hearingLocation||'')}" placeholder="法庭名称、楼层或详细地址"></div>
+      <div class="field full"><label>庭室</label><input name="hearingCourtroom" value="${esc(c.hearingCourtroom||'')}" placeholder="如：第六法庭；未载明时留空"></div><div class="form-section"><div class="form-section-head"><strong>查封／续封资产</strong><button type="button" class="btn small" data-action="add-seal-asset">＋ 添加资产</button></div><div class="seal-assets">${sealAssetsOf(c).map(sealAssetRow).join('')}</div><div class="field"><div class="help">每项资产分别填写日期及资产备注；填写日期后生成日历提醒。</div></div></div><div class="field"><label>律师费／已到账</label><div style="display:flex;gap:6px"><input type="number" min="0" step="0.01" name="fee" value="${esc(c.fee||0)}" aria-label="律师费"><input type="number" min="0" step="0.01" name="paid" value="${esc(c.paid||0)}" aria-label="已到账"></div></div>
+      <div class="form-section"><div class="form-section-head"><strong>我方当事人</strong><button type="button" class="btn small" data-action="add-party-row" data-side="our">${icon('plus')}添加当事人</button></div>${partyRows('our',partiesOf(c,'our'))}</div>
+      <div class="form-section"><div class="form-section-head"><strong>对方当事人</strong><button type="button" class="btn small" data-action="add-party-row" data-side="opponent">${icon('plus')}添加当事人</button></div>${partyRows('opponent',partiesOf(c,'opponent'))}</div>
+      <div class="form-section"><div class="form-section-head"><strong>承办与联系信息</strong><button type="button" class="btn small" data-action="add-contact-row">${icon('plus')}添加联系人</button></div>${contactRows(contactsOf(c))}<div class="field"><div class="help">按需要自由添加，例如联系人“一审承办法官”，电话“XXXXXXXX”。</div></div></div>
+      <div class="form-section"><div class="form-section-head"><strong>案件摘要与 AI 分析素材</strong></div><div class="form-grid"><div class="field full"><label>主要案情</label><textarea name="summary" placeholder="建议记录核心事实、时间线、请求与对方主张">${esc(c.summary||'')}</textarea></div><div class="field full"><label>争议焦点</label><textarea name="issues" placeholder="每行一个焦点，便于后续结构化分析">${esc(c.issues||'')}</textarea></div><div class="field full"><label>主要证据／材料</label><textarea name="evidenceNotes" placeholder="证据名称、证明目的、缺口或真实性争议">${esc(c.evidenceNotes||'')}</textarea></div><div class="field full"><label>待 AI 分析的问题／处理目标</label><textarea name="analysisGoals" placeholder="例如：论证请求权基础、识别证据缺口、拟定庭审提纲">${esc(c.analysisGoals||'')}</textarea></div></div></div><div class="field full"><label>下一步计划</label><textarea name="nextAction">${esc(c.nextAction||'')}</textarea></div>
+    </div></form>`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="submit-case">保存案件</button>`,true)}
+  function collectParties(side){return [...document.querySelectorAll(`[data-party-list="${side}"] [data-party-row]`)].map(row=>({name:(row.querySelector('[data-party-field="name"]')?.value||'').trim(),role:(row.querySelector('[data-party-field="role"]')?.value||'').trim(),phone:(row.querySelector('[data-party-field="phone"]')?.value||'').trim()})).filter(p=>p.name||p.role||p.phone)}
+  function collectContacts(){return [...document.querySelectorAll('[data-contact-list] [data-contact-row]')].map(row=>({name:(row.querySelector('[data-contact-field="name"]')?.value||'').trim(),phone:(row.querySelector('[data-contact-field="phone"]')?.value||'').trim()})).filter(x=>x.name||x.phone)}
+  function addPartyRow(side){const list=document.querySelector(`[data-party-list="${side}"]`);if(!list)return;list.insertAdjacentHTML('beforeend',`<div class="party-row" data-party-row><input data-party-field="name" placeholder="姓名／单位" aria-label="当事人姓名或单位"><input data-party-field="role" placeholder="身份／诉讼地位" aria-label="当事人身份"><input data-party-field="phone" placeholder="联系电话" aria-label="当事人联系电话"><button type="button" class="btn icon-only small danger" data-action="remove-party-row" aria-label="移除当事人">${icon('x')}</button></div>`);list.lastElementChild?.querySelector('input')?.focus()}
+  function removePartyRow(button){const row=button.closest('[data-party-row]'),list=row?.parentElement;if(!row||!list)return;if(list.children.length===1)row.querySelectorAll('input').forEach(i=>i.value='');else row.remove()}
+  function addContactRow(){const list=document.querySelector('[data-contact-list]');if(!list)return;list.insertAdjacentHTML('beforeend',`<div class="contact-row" data-contact-row><input data-contact-field="name" placeholder="如：一审承办法官" aria-label="联系人及其身份"><input type="tel" data-contact-field="phone" placeholder="电话" aria-label="联系人电话"><button type="button" class="btn icon-only small danger" data-action="remove-contact-row" aria-label="移除联系人">${icon('x')}</button></div>`);list.lastElementChild?.querySelector('input')?.focus()}
+  function removeContactRow(button){const row=button.closest('[data-contact-row]'),list=row?.parentElement;if(!row||!list)return;if(list.children.length===1)row.querySelectorAll('input').forEach(i=>i.value='');else row.remove()}
+  function submitCase(){const f=$('#caseForm');if(!f.reportValidity())return;const fd=Object.fromEntries(new FormData(f));let c=fd.id?caseById(fd.id):null;const fresh=!c;if(fresh)c={id:uid('case'),logs:[]};['name','caseNo','court','type','status','stage','hearingDate','hearingTime','hearingLocation','hearingCourtroom','summary','issues','evidenceNotes','analysisGoals','nextAction'].forEach(k=>c[k]=(fd[k]||'').trim());c.sealAssets=[...f.querySelectorAll('[data-seal-asset]')].map(row=>({id:row.dataset.sealAsset,date:row.querySelector('[data-seal-date]').value,note:row.querySelector('[data-seal-note]').value.trim()})).filter(x=>x.date||x.note);c.sealDate=c.sealAssets.find(x=>x.date)?.date||'';c.contactPeople=collectContacts();['caseManager','caseManagerPhone','otherHandlers','judge','judgePhone','assistant','assistantPhone','clerk','clerkPhone','otherContacts','handlers','contacts'].forEach(k=>delete c[k]);c.ourParties=collectParties('our');c.opponentParties=collectParties('opponent');c.ourParty=c.ourParties.map(p=>p.name+(p.role?`（${p.role}）`:'')).join('；');c.opponent=c.opponentParties.map(p=>p.name+(p.role?`（${p.role}）`:'')).join('；');c.fee=Number(fd.fee||0);c.paid=Number(fd.paid||0);c.updatedAt=new Date().toISOString();if(fresh)data.cases.unshift(c);syncCaseDates(c);ui.selectedCaseId=c.id;closeModal();save(fresh?'案件已创建':'案件已更新')}
+  function sealAssetsOf(c){return Array.isArray(c.sealAssets)?c.sealAssets:(c.sealDate?[{id:'legacy',date:c.sealDate,note:data.events.find(e=>e.caseId===c.id&&e.source==='case'&&e.type==='seal'&&!e.sealAssetId)?.notes||''}]:[])}
+  function sealAssetRow(x){return `<div class="form-grid" data-seal-asset="${esc(x.id)}" style="margin-bottom:8px"><div class="field"><label>查封／续封日期</label><input type="date" data-seal-date value="${esc(x.date||'')}"></div><div class="field"><label>财产备注</label><input data-seal-note value="${esc(x.note||'')}" placeholder="如：房产地址、账户或车辆" aria-label="财产备注"></div><button type="button" class="btn small danger" data-action="remove-seal-asset">移除该资产</button></div>`}
+  document.addEventListener('click',event=>{const btn=event.target.closest('[data-action]');if(!btn)return;if(btn.dataset.action==='add-seal-asset'){const list=document.querySelector('#caseForm .seal-assets');if(list)list.insertAdjacentHTML('beforeend',sealAssetRow({id:uid('asset'),date:'',note:''}))}else if(btn.dataset.action==='remove-seal-asset')btn.closest('[data-seal-asset]')?.remove()});
+  function syncCaseDates(c){
+    const upsert=(ev,values,lead)=>{if(ev){const changed=ev.date!==values.date||ev.time!==values.time||ev.notes!==values.notes;Object.assign(ev,values);if(changed)ev.notifiedAt=''}else data.events.push({id:uid('event'),caseId:c.id,source:'case',done:false,remindBefore:lead,notifiedAt:'',...values})};
+    let hearing=data.events.find(e=>e.caseId===c.id&&e.source==='case'&&e.type==='hearing');
+    if(c.hearingDate)upsert(hearing,{type:'hearing',date:c.hearingDate,time:c.hearingTime||hearing?.time||'09:00',title:'开庭',location:c.hearingLocation||c.court||'',notes:[c.hearingLocation||c.court,c.hearingCourtroom].filter(Boolean).join(' · ')},1440);
+    else if(hearing)data.events=data.events.filter(e=>e.id!==hearing.id);
+    const old=data.events.filter(e=>e.caseId===c.id&&e.source==='case'&&e.type==='seal'),assets=sealAssetsOf(c),legacy=old.find(e=>!e.sealAssetId);
+    for(const asset of assets){if(!asset.date)continue;let ev=old.find(e=>e.sealAssetId===asset.id)||(asset.id==='legacy'?legacy:null);upsert(ev,{type:'seal',date:asset.date,time:ev?.time||'09:00',title:'查封／续封期限',notes:asset.note||'',sealAssetId:asset.id},10080)}
+    const ids=new Set(assets.filter(x=>x.date).map(x=>x.id));
+    data.events=data.events.filter(e=>!(e.caseId===c.id&&e.source==='case'&&e.type==='seal'&&((e.sealAssetId&&!ids.has(e.sealAssetId))||(!e.sealAssetId&&legacy===e))));
+  }
+  function eventLocationNotes(e){const location=String(e.location||'').trim(),notes=String(e.notes||'').trim();if(!location)return notes;if(!notes||location.includes(notes))return location;if(notes.includes(location))return notes;return `${location}；${notes}`}
+  function openEventForm(id,defaultDate){const x=id?data.events.find(e=>e.id===id):{type:'deadline',date:defaultDate||ui.selectedDate||today(),time:'09:00',caseId:'',title:'',notes:'',done:false,remindBefore:1440};const rb=Number(x.remindBefore??1440);modal(id?'编辑事项':'添加日程／提醒',`<form id="eventForm"><input type="hidden" name="id" value="${esc(x.id||'')}"><div class="form-grid"><div class="field"><label class="required">事项类型</label><select name="type">${Object.entries(eventNames).filter(a=>a[0]!=='task').map(([v,n])=>`<option value="${v}" ${x.type===v?'selected':''}>${n}</option>`).join('')}</select></div><div class="field"><label class="required">日期</label><input type="date" name="date" required value="${esc(x.date||today())}"></div><div class="field"><label>时间</label><input type="time" name="time" value="${esc(x.time||'')}"></div><div class="field"><label>完成状态</label><select name="done"><option value="false" ${!x.done?'selected':''}>未完成</option><option value="true" ${x.done?'selected':''}>已完成</option></select></div><div class="field"><label>提前提醒</label><select name="remindBefore"><option value="-1" ${rb<0?'selected':''}>不提醒</option><option value="0" ${rb===0?'selected':''}>事项发生时</option><option value="30" ${rb===30?'selected':''}>提前 30 分钟</option><option value="60" ${rb===60?'selected':''}>提前 1 小时</option><option value="1440" ${rb===1440?'selected':''}>提前 1 天</option><option value="4320" ${rb===4320?'selected':''}>提前 3 天</option><option value="10080" ${rb===10080?'selected':''}>提前 7 天</option></select><div class="help">云端发送到原企微群，无需保持页面打开。开庭前 3 天北京时间 08:30 提醒带齐材料与装备；选择“不提醒”也会关闭这项庭前提醒。无具体时刻的期限进入每日简报。</div></div><div class="field"><label>关联案件</label><select name="caseId">${optionsCases(x.caseId)}</select></div><div class="field full"><label class="required">事项标题</label><input name="title" required value="${esc(x.title||'')}" placeholder="如：提交答辩状、开庭、办理续封"></div><div class="field full"><label>地点／备注</label><textarea name="notes">${esc(eventLocationNotes(x))}</textarea></div></div></form>`,`<button class="btn" data-action="close-dialog">取消</button>${id?`<button class="btn danger" data-action="delete-event" data-id="${id}">删除事项</button>`:''}<button class="btn primary" data-action="submit-event">保存事项</button>`)}
+  function submitEvent(){const f=$('#eventForm');if(!f.reportValidity())return;const fd=Object.fromEntries(new FormData(f));let x=fd.id?data.events.find(e=>e.id===fd.id):null;if(x?.source==='case'&&(fd.type!==x.type||fd.caseId!==x.caseId)){toast('案件关联事项的类型和案件不能更改，请在案件中调整');return}if(!x){x={id:uid('event'),done:false};data.events.push(x)}['type','date','time','caseId','title','notes'].forEach(k=>x[k]=(fd[k]||'').trim());if(x.type==='hearing')x.location=x.notes;x.done=fd.done==='true';x.remindBefore=Number(fd.remindBefore??-1);x.notifiedAt='';if(x.source==='case'){const c=caseById(x.caseId);if(c){if(x.type==='hearing'){c.hearingDate=x.date;c.hearingTime=x.time;if(x.notes!==[c.hearingLocation,c.hearingCourtroom].filter(Boolean).join(' · ')){c.hearingLocation=x.notes;c.hearingCourtroom=''}}if(x.type==='seal'){const assets=sealAssetsOf(c);const asset=assets.find(a=>a.id===(x.sealAssetId||'legacy'));if(asset){asset.date=x.date;asset.note=x.notes;c.sealAssets=assets;c.sealDate=assets.find(a=>a.date)?.date||''}}c.updatedAt=new Date().toISOString()}}ui.selectedDate=x.date;ui.calendarDate=new Date(`${x.date}T12:00:00`);closeModal();save('事项与企微提醒已保存')}
+  function repeatOptions(selected){return Object.entries({none:'不重复',daily:'每天',weekly:'每周',monthly:'每月',yearly:'每年'}).map(([v,n])=>`<option value="${v}" ${selected===v?'selected':''}>${n}</option>`).join('')}
+  function openTaskForm(id,defaultDate=today()){
+    const x=id?data.tasks.find(t=>t.id===id):{title:'',dueDate:defaultDate,caseId:'',priority:'normal',inToday:false};if(!x)return;
+    const r=TaskRepeat.ruleFor(data,x),frequency=r?.active?r.frequency:'none';
+    modal(id?'编辑待办':'新增待办',`<form id="taskForm"><input type="hidden" name="id" value="${esc(x.id||'')}"><div class="form-grid">
+      <div class="field full"><label class="required">待办内容</label><input name="title" maxlength="300" required value="${esc(x.title||'')}"></div>
+      <div class="field"><label>本期日期／首次日期</label><input type="date" name="dueDate" value="${esc(x.dueDate||'')}"></div>
+      <div class="field"><label>优先级</label><select name="priority"><option value="high" ${x.priority==='high'?'selected':''}>高</option><option value="normal" ${x.priority==='normal'?'selected':''}>普通</option><option value="low" ${x.priority==='low'?'selected':''}>低</option></select></div>
+      <div class="field"><label>重复</label><select name="frequency">${repeatOptions(frequency)}</select></div>
+      <div class="field" data-repeat-field><label>间隔周期数</label><input name="interval" type="number" min="1" max="365" step="1" value="${r?.interval||1}"><div class="help">1 为每期；例如每 2 周一次，选择“每周”、填 2。</div></div>
+      <div class="field" data-repeat-field><label>重复结束日期（可选）</label><input name="until" type="date" value="${esc(r?.until||'')}"></div>
+      <div class="field full" data-repeat-field><div class="reminder-note" id="repeatPreview"></div><div class="help">按上述日期固定重复，完成本期后生成下一期；逾期未完成也不阻断后续周期。月末不足该日时用当月最后一天。修改规则只影响本期及后续新生成的待办，其他记录保留。云端自动生成，无需保持网页打开。</div></div>
+      <div class="field"><label>关联案件</label><select name="caseId">${optionsCases(x.caseId)}</select></div>
+      <div class="field"><label>今日待办</label><select name="inToday"><option value="false" ${!isTodayTask(x)?'selected':''}>仅放入全部待办</option><option value="true" ${isTodayTask(x)?'selected':''}>同时加入今日待办</option></select></div>
+    </div></form>`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="submit-task">保存待办</button>`,true);
+    const f=$('#taskForm');f.addEventListener('input',refreshRepeatPreview);f.addEventListener('change',refreshRepeatPreview);refreshRepeatPreview();
+  }
+  function refreshRepeatPreview(){const f=$('#taskForm');if(!f)return;const values=Object.fromEntries(['id','dueDate','frequency','interval','until'].map(k=>[k,f.elements[k].value])),enabled=values.frequency!=='none';f.elements.dueDate.required=enabled;f.querySelectorAll('[data-repeat-field]').forEach(el=>{el.hidden=!enabled;el.querySelectorAll('input').forEach(input=>input.disabled=!enabled)});if(!enabled)return;try{const original=data.tasks.find(t=>t.id===values.id),old=original&&TaskRepeat.ruleFor(data,original);const anchor=old&&old.frequency===values.frequency&&old.interval===Number(values.interval)&&original.repeatDate===values.dueDate?old.startDate:values.dueDate;const r={frequency:values.frequency,interval:Number(values.interval),startDate:anchor,until:values.until||'',active:true};TaskRepeat.validate(r);const dates=[values.dueDate];let next=values.dueDate;for(let i=0;i<2;i++){next=TaskRepeat.nextAfter(r,next);if(next)dates.push(next);else break}$('#repeatPreview').textContent=`${TaskRepeat.description(r)}；日期示例：${dates.join(' → ')}`}catch{$('#repeatPreview').textContent='请填写首次日期与重复周期；例如首次日期选12月10日，重复选“每月”。'}}
+  function submitTask(){const f=$('#taskForm');if(!f.reportValidity())return;const fd=Object.fromEntries(new FormData(f));const original=fd.id?data.tasks.find(t=>t.id===fd.id):null;const draft=structuredClone(data);let x=original?draft.tasks.find(t=>t.id===fd.id):{id:uid('task'),done:false};if(!original)draft.tasks.push(x);['title','dueDate','priority','caseId'].forEach(k=>x[k]=(fd[k]||'').trim());x.inToday=fd.inToday==='true';if(!x.inToday)delete x.todaySection;else if(x.todaySection!=='first')x.todaySection='today';try{TaskRepeat.configure(draft,x,{frequency:fd.frequency,interval:Number(fd.interval||1),until:fd.until||''});TaskRepeat.materialize(draft,today())}catch(e){toast(e.message,5000);return}data=draft;closeModal();save('待办及重复设置已保存')}
+  function openTaskRepeats(){const rows=data.taskRepeats||[];modal('重复待办设置',`<div class="reminder-note">停止重复后不再生成新待办，已生成的事项及完成记录保留。恢复后从当前日期继续。</div><div class="reminder-list">${rows.length?rows.map(r=>`<article class="card"><div class="card-body"><strong>${esc(r.title)}</strong><p>${esc(TaskRepeat.description(r))}${r.until?'；结束：'+esc(r.until):''}</p><p class="case-no">${r.active&&r.nextDate?'后续生成日期：'+esc(r.nextDate):r.active?'已到结束日期':'已停止'}</p><button class="btn small" data-action="toggle-task-repeat" data-id="${esc(r.id)}">${r.active?'停止重复':'恢复重复'}</button></div></article>`).join(''):'<div class="empty">暂无重复待办。新增或编辑待办时设置重复周期。</div>'}</div>`,`<button class="btn" data-action="show-tasks">返回待办</button><button class="btn" data-action="open-task-repeats">重复设置</button><button class="btn primary" data-action="new-task">新增待办</button>`,true)}
+  function openLogForm(caseId,logId=''){const c=caseById(caseId);if(!c)return;const nonlit=c.type==='nonlitigation',log=logId?(c.logs||[]).find(x=>x.id===logId):null,x=log||{date:today(),type:nonlit?'合同审查':'工作记录',hours:nonlit?1:0,content:''};modal(log?'编辑工作记录':nonlit?'记录非诉工作与工时':'记录案件进展',`<form id="logForm"><input type="hidden" name="caseId" value="${c.id}"><input type="hidden" name="logId" value="${esc(logId)}"><div class="form-grid"><div class="field"><label class="required">日期</label><input type="date" name="date" required value="${esc(x.date)}"></div><div class="field"><label>${nonlit?'工作类型':'记录类型'}</label><input name="type" value="${esc(x.type||'工作记录')}" placeholder="${nonlit?'合同审查、咨询、会议、合规等':'沟通、文书、庭审、执行等'}"></div>${nonlit?`<div class="field"><label class="required">工作时长（小时）</label><input type="number" name="hours" min="0" step="0.1" required value="${esc(Number(x.hours||0))}" inputmode="decimal"><div class="help">可填 0、0.5、1.5 等数值</div></div>`:''}<div class="field full"><label class="required">记录内容</label><textarea name="content" required autofocus placeholder="简要记录已完成的工作、结果和关键反馈">${esc(x.content||'')}</textarea></div><div class="field full"><label>同步更新下一步计划</label><textarea name="nextAction">${esc(c.nextAction||'')}</textarea></div></div></form>`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="submit-log">${log?'保存修改':'保存记录'}</button>`)}
+  function submitLog(){const f=$('#logForm');if(!f.reportValidity())return;const fd=Object.fromEntries(new FormData(f)),c=caseById(fd.caseId);if(!c)return;c.logs=c.logs||[];let log=fd.logId?c.logs.find(x=>x.id===fd.logId):null;const fresh=!log;if(fresh){log={id:uid('log')};c.logs.push(log)}Object.assign(log,{source:'user_report',factStatus:'reported_not_independently_verified',date:fd.date,type:(fd.type||'工作记录').trim(),content:fd.content.trim(),hours:Math.max(0,Number(fd.hours||0))});delete log.worker;c.nextAction=(fd.nextAction||'').trim();c.updatedAt=new Date().toISOString();ui.detailTab='logs';closeModal();save(fresh?'工作记录已添加':'工作记录已更新')}
+  function openLogImport(caseId){const c=caseById(caseId);if(!c)return;modal('批量导入工作记录',`<form id="logImportForm"><input type="hidden" name="caseId" value="${c.id}"><div class="form-grid"><div class="field"><label>统一记录类型</label><input name="type" value="工作记录" placeholder="如：工作记录、沟通、庭审"></div><div class="field"><label>统一工时（小时，可选）</label><input type="number" name="hours" min="0" step="0.1" value="0"></div><div class="field full"><label class="required">每行一条记录</label><textarea name="content" required autofocus style="min-height:220px" placeholder="20260708，联系承办法官&#10;20260731，提交起诉状&#10;20260831，开庭"></textarea><div class="help">支持 YYYYMMDD 或 YYYY-MM-DD，日期与内容之间使用中文逗号或英文逗号。重复的“日期＋内容”会自动跳过。</div></div></div></form>`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="submit-log-import">导入记录</button>`,true)}
+  function parseImportDate(raw){const s=raw.trim(),m=s.match(/^(\d{4})[-/.]?(\d{2})[-/.]?(\d{2})$/);if(!m)return '';const out=`${m[1]}-${m[2]}-${m[3]}`,d=new Date(`${out}T12:00:00`);return !Number.isNaN(d.getTime())&&iso(d)===out?out:''}
+  function submitLogImport(){const f=$('#logImportForm');if(!f.reportValidity())return;const fd=Object.fromEntries(new FormData(f)),c=caseById(fd.caseId);if(!c)return;const parsed=[],errors=[];String(fd.content||'').split(/\r?\n/).forEach((line,i)=>{if(!line.trim())return;const m=line.match(/^\s*([^，,]+)[，,]\s*(.+?)\s*$/),date=m&&parseImportDate(m[1]);if(!m||!date)errors.push(`第 ${i+1} 行：${line}`);else parsed.push({date,content:m[2].trim()})});if(errors.length){alert(`以下内容格式或日期不正确，请修改后重试：\n${errors.slice(0,8).join('\n')}`);return}c.logs=c.logs||[];let added=0;parsed.forEach(x=>{if(c.logs.some(l=>l.date===x.date&&String(l.content).trim()===x.content))return;c.logs.push({id:uid('log'),date:x.date,type:(fd.type||'工作记录').trim(),content:x.content,hours:Math.max(0,Number(fd.hours||0))});added++});c.updatedAt=new Date().toISOString();ui.detailTab='logs';closeModal();save(`已导入 ${added} 条工作记录${added<parsed.length?`，跳过 ${parsed.length-added} 条重复记录`:''}`)}
+  function deleteLog(caseId,logId){const c=caseById(caseId);if(!c||!confirm('确定删除这条工作记录吗？'))return;c.logs=(c.logs||[]).filter(x=>x.id!==logId);c.updatedAt=new Date().toISOString();save('工作记录已删除');openCaseDetail(caseId)}
+  function openTaskList(filter='all'){let list=data.tasks.filter(x=>!x.done);if(filter==='overdue')list=list.filter(x=>x.dueDate&&x.dueDate<today());modal(filter==='overdue'?'超期待办':'全部待办事项',`<div class="reminder-note">“加入今日”不会复制出第二份数据，而是建立关联；勾选完成后保留历史记录，可在贾维斯页面选择“全部，含已完成”查看。</div><div class="task-list">${list.length?list.sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999')).map(x=>taskRow(x,'all')).join(''):'<div class="empty">暂无未完成待办</div>'}</div>`,`<button class="btn" data-action="close-dialog">关闭</button><button class="btn" data-action="open-task-repeats">重复设置</button><button class="btn primary" data-action="new-task">新增待办</button>`,true)}
+
+  function scheduleWindow(type) {
+    const start=today(),end=addDays(start,35);
+    return CaseSchedule.nodes(data,type).filter(e=>!e.done&&!e.cancelled&&e.status!=='completed'&&e.date>=start&&e.date<=end);
+  }
+  function openScheduleWindow(type) {
+    const hearing=type==='hearing',rows=scheduleWindow(type);
+    const body=rows.map(e=>{
+      const c=caseById(e.caseId),days=daysBetween(today(),e.date);
+      const location=hearing?[e.location,e.notes].filter((v,i,a)=>v&&a.indexOf(v)===i).join('；'):'';
+      const detail=hearing?(location||[c?.hearingLocation,c?.hearingCourtroom].filter(Boolean).join(' · ')||'地点／庭室待补充'):(e.notes||'查封对象待补充');
+      return `<article class="schedule-detail card" style="margin-bottom:12px"><div class="card-body">
+        <div class="detail-head-top"><strong>${esc(e.date)}${hearing?' '+esc(e.time||'时间待补充'):''}</strong><span class="badge">${days===0?'今天':'剩 '+days+' 天'}</span></div>
+        <h3 style="margin:10px 0 4px;overflow-wrap:anywhere">${esc(e.caseName)} ${e.status==='archived'?'<span class="badge status-archived">已归档</span>':''}</h3>
+        <div class="case-no">${esc(e.caseNo||'案号待补充')}</div>
+        <div style="margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere"><strong>${hearing?'地点／庭室':'查封对象／备注'}：</strong>${esc(detail)}</div>
+        <div class="case-no">${e.fieldOnly?'来自案件记录':Number(e.remindBefore)>=0?'提醒：'+leadText(e.remindBefore):'未启用自动提醒'}</div>
+        <div class="detail-actions" style="margin-top:12px">${c?`<button class="btn small" data-action="view-schedule-case" data-id="${esc(c.id)}">查看案件</button>`:''}<button class="btn small" data-action="${e.fieldOnly?'edit-case':'edit-event'}" data-id="${esc(e.fieldOnly?e.caseId:e.id)}">查看／编辑${hearing?'开庭':'查封'}记录</button></div>
+      </div></article>`;
+    }).join('');
+    modal(hearing?'35日内开庭安排':'35日内查封／续封期限',
+      `<div class="reminder-note">${esc(today())} 至 ${esc(addDays(today(),35))}（含首尾），共 ${rows.length} 项。按日期排序，包含归档案件的有效记录，不含已完成或取消事项。${hearing?'时间均为北京时间。':'按已有查封日期和逐项财产汇总。'}</div>${body||'<div class="empty">未来35日内暂无'+(hearing?'开庭安排':'查封／续封期限')+'</div>'}`,
+      '<button class="btn" data-action="close-dialog">关闭</button>',true);
+  }
+
+  function openWindowItems(days){const end=addDays(today(),days),items=[...data.events.filter(x=>!x.done&&x.date>=today()&&x.date<=end),...data.tasks.filter(x=>!x.done&&x.dueDate&&x.dueDate>=today()&&x.dueDate<=end).map(x=>({...x,type:'task',date:x.dueDate,isTask:true}))].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));modal(`${days}日内事项`,`<div class="reminder-note">统计范围：${fmtDate(today())} 至 ${fmtDate(end)}，包含日历事项与待办。</div><div class="event-list">${items.length?items.map(eventRow).join(''):'<div class="empty">该期间暂无未完成事项</div>'}</div>`,`<button class="btn" data-action="close-dialog">关闭</button>`,true)}
+  function leadText(mins){const n=Number(mins);if(n<0)return '不提醒';if(n===0)return '发生时提醒';if(n<60)return `提前 ${n} 分钟`;if(n<1440)return `提前 ${n/60} 小时`;return `提前 ${n/1440} 天`}
+  function calendarExportItems(){const events=data.events.filter(x=>!x.done&&x.date).map(x=>{const c=caseById(x.caseId);return {id:x.id,type:x.type,date:x.date,time:x.time||'',title:x.title||eventNames[x.type]||'日历事项',notes:x.notes||'',location:x.notes||c?.hearingLocation||c?.court||'',caseName:c?.name||'',remindBefore:Number(x.remindBefore??-1)}}),tasks=data.tasks.filter(x=>!x.done&&x.dueDate).map(x=>{const c=caseById(x.caseId);return {id:`task_${x.id}`,type:'task',date:x.dueDate,time:'',title:x.title||'待办',notes:'',location:'',caseName:c?.name||'',remindBefore:-1}});return [...events,...tasks].sort((a,b)=>(a.date+(a.time||'99:99')).localeCompare(b.date+(b.time||'99:99')))}
+  function icsEscape(v){return String(v??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,')}
+  function icsDate(v){return String(v||'').replace(/-/g,'')}
+  function icsStamp(){return new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
+  function icsTimedEnd(date,time){const [h,m]=time.split(':').map(Number),total=h*60+m+60,nextDate=total>=1440?addDays(date,1):date,nextMinutes=total%1440;return `${icsDate(nextDate)}T${pad(Math.floor(nextMinutes/60))}${pad(nextMinutes%60)}00`}
+  function foldICSLine(line){const encoder=new TextEncoder(),parts=[];let current='',bytes=0;for(const ch of line){const n=encoder.encode(ch).length;if(current&&bytes+n>73){parts.push(current);current=' '+ch;bytes=1+n}else{current+=ch;bytes+=n}}if(current)parts.push(current);return parts}
+  function buildICS(items){const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SUPER WORKSPACE//Case Calendar//ZH-CN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:SUPER WORKSPACE 案件日历','BEGIN:VTIMEZONE','TZID:Asia/Shanghai','X-LIC-LOCATION:Asia/Shanghai','BEGIN:STANDARD','TZOFFSETFROM:+0800','TZOFFSETTO:+0800','TZNAME:CST','DTSTART:19700101T000000','END:STANDARD','END:VTIMEZONE'];for(const x of items){const label=eventNames[x.type]||'事项',description=[x.caseName&&`案件：${x.caseName}`,x.notes&&`备注：${x.notes}`,Number(x.remindBefore)>=0&&`提醒：${leadText(x.remindBefore)}`].filter(Boolean).join('\n');lines.push('BEGIN:VEVENT',`UID:${icsEscape(x.id)}@super-workspace.local`,`DTSTAMP:${icsStamp()}`);if(x.time){lines.push(`DTSTART;TZID=Asia/Shanghai:${icsDate(x.date)}T${x.time.replace(':','')}00`,`DTEND;TZID=Asia/Shanghai:${icsTimedEnd(x.date,x.time)}`)}else{lines.push(`DTSTART;VALUE=DATE:${icsDate(x.date)}`,`DTEND;VALUE=DATE:${icsDate(addDays(x.date,1))}`)}lines.push(`SUMMARY:${icsEscape(`[${label}] ${x.title}`)}`);if(description)lines.push(`DESCRIPTION:${icsEscape(description)}`);if(x.location)lines.push(`LOCATION:${icsEscape(x.location)}`);if(Number(x.remindBefore)>=0){lines.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEscape(x.title)}`,`TRIGGER:${Number(x.remindBefore)===0?'PT0M':`-PT${Number(x.remindBefore)}M`}`,'END:VALARM')}lines.push('END:VEVENT')}lines.push('END:VCALENDAR');return lines.flatMap(foldICSLine).join('\r\n')+'\r\n'}
+  function openCalendarExport(){const items=calendarExportItems();if(!items.length){toast('暂无可导出的未完成日历事项或待办');return}const first=items[0].date,last=items[items.length-1].date,preview=items.slice(0,6).map(x=>`<div class="info-row"><dt>${fmtDate(x.date)}</dt><dd>${esc(eventNames[x.type]||'事项')} · ${esc(x.title)}${x.caseName?`<br><span class="case-no">${esc(x.caseName)}</span>`:''}</dd></div>`).join('');modal('导出 ICS 日历',`<div class="reminder-note"><strong>导出范围：</strong>${items.length} 项未完成事项，日期从 ${fmtDate(first)} 至 ${fmtDate(last)}。<br><strong>操作结果：</strong>确认后仅将 ICS 文件下载到本地，不会上传或发送到企微。您可自行传到手机并导入系统日历。<br><strong>隐私提示：</strong>文件可能包含案件名称、事项标题、地点和备注，请妥善保管。</div><div class="section-title">导出预览（前 ${Math.min(6,items.length)} 项）</div>${preview}`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="download-calendar-ics">${icon('download')}下载 ICS</button>`,true)}
+  function downloadCalendarICS(){const items=calendarExportItems();if(!items.length){toast('暂无可导出事项');return}const ics=buildICS(items),filename=`SUPER_WORKSPACE_日历_${today()}.ics`;download(filename,ics,'text/calendar;charset=utf-8');closeModal();toast(`ICS 已下载到本地，共 ${items.length} 项日历`,5000)}
+  function reminderEvents(){return data.events.filter(x=>!x.done&&x.date>=today()&&Number(x.remindBefore)>=0).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+  function openReminderCenter(){const list=reminderEvents();modal('企微提醒',`<div class="reminder-note"><span class="wecom-status">${icon('check')}云端定时提醒</span><br><strong>运行方式：</strong>部署后由 Cloudflare 的定时任务检查到期事项，页面关闭或电脑休眠也不影响提醒。<br><strong>安全提示：</strong>企微 Webhook 仅保存在 Workers Secret，不写入 HTML、浏览器缓存或 JSON 备份。</div><div class="reminder-list">${list.length?list.map(x=>{const c=caseById(x.caseId);return `<div class="reminder-item"><div class="reminder-time">${fmtDate(x.date)}<br>${esc(x.time||'09:00')}</div><div><div class="event-title">${esc(eventNames[x.type]||'事项')} · ${esc(x.title)}</div><div class="event-meta">${c?esc(c.name):'个人事项'}${x.notes?' · '+esc(x.notes):''}</div></div><div><div class="reminder-lead">${leadText(x.remindBefore)}${x.notifiedAt?' · 已发送':''}</div><div class="event-actions"><button class="btn small" data-action="edit-event" data-id="${x.id}">${icon('edit')}编辑</button><button class="btn small danger" data-action="delete-reminder" data-id="${x.id}">${icon('trash')}删除</button></div></div></div>`}).join(''):'<div class="empty">暂无已启用企微提醒的未来事项</div>'}</div>`,`<button class="btn primary" data-action="test-wecom">${icon('bell')}测试企微</button><button class="btn" data-action="close-dialog">关闭</button>`,true)}
+  async function sendWeComText(content,silent=false){try{const resp=await fetch('/api/reminders/test',{method:'POST',headers:{'Content-Type':'application/json','X-Workbench-UI':'1'},body:JSON.stringify({content}),cache:'no-store'}),result=await resp.json();if(!resp.ok)throw new Error(result.error||`HTTP ${resp.status}`);if(!silent)toast('企微消息已由云端提交，请到群内确认',4500);return true}catch(err){console.error(err);if(!silent)toast(`企微发送失败：${err.message}`,5500);return false}}
+  async function testWeCom(button){button.disabled=true;button.classList.add('loading');const ok=await sendWeComText(`【案件管理工作台】企微 Webhook 测试成功\n测试时间：${new Date().toLocaleString('zh-CN')}`);button.disabled=false;button.classList.remove('loading');if(ok)button.textContent='已提交测试'}
+  function caseShareText(c){const lines=['【SUPER WORKSPACE · 案件信息】',`案件名称：${c.name||'未填写'}`,`案号：${c.caseNo||'未填写'}`];contactsOf(c).filter(x=>x.name||x.phone).forEach((x,i)=>lines.push(`承办与联系${i+1}：${x.name||'联系人'}`,`联系电话${i+1}：${x.phone||'未填写'}`));const addParties=(side,label)=>{const parties=partiesOf(c,side).filter(p=>p.name||p.role||p.phone);if(!parties.length){lines.push(`${label}当事人名称：未填写`,`${label}当事人电话：未填写`);return}parties.forEach((p,i)=>{const suffix=parties.length>1?`${i+1}`:'';lines.push(`${label}当事人名称${suffix}：${p.name||'未填写'}${p.role?`（${p.role}）`:''}`,`${label}当事人电话${suffix}：${p.phone||'未填写'}`)})};addParties('our','我方');addParties('opponent','对方');return lines.join('\n')}
+  function openCaseShare(id){const c=caseById(id);if(!c)return;const text=caseShareText(c);modal('发送案件信息到企微',`<div class="reminder-note"><strong>发送前请核对：</strong>仅发送下方列出的案件名称、案号、联系信息及双方当事人信息；工作日志、摘要、收费和其他案件数据不会发送。</div><div class="share-preview" aria-label="待发送案件信息">${esc(text)}</div>`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="send-case-wecom" data-id="${c.id}">${icon('send')}确认发送</button>`,true)}
+  async function sendCaseWeCom(button,id){const c=caseById(id);if(!c)return;button.disabled=true;button.classList.add('loading');const ok=await sendWeComText(caseShareText(c));button.disabled=false;button.classList.remove('loading');if(ok){button.innerHTML=`${icon('check')}已提交`;button.disabled=true}}
+  async function checkWeComReminders(){const now=Date.now();for(const x of data.events){if(x.done||Number(x.remindBefore)<0||x.notifiedAt||wecomSending.has(x.id))continue;const at=new Date(`${x.date}T${x.time||'09:00'}:00`).getTime(),trigger=at-Number(x.remindBefore)*60000;if(now<trigger||now>at+60*60000)continue;wecomSending.add(x.id);const c=caseById(x.caseId),where=x.notes||c?.hearingLocation||c?.court||'',message=[`【${eventNames[x.type]||'事项'}提醒】${x.title}`,`时间：${fmtDate(x.date)} ${x.time||'09:00'}`,c?`案件：${c.name}`:'',where?`地点／备注：${where}`:'',`提醒设置：${leadText(x.remindBefore)}`].filter(Boolean).join('\n');const ok=await sendWeComText(message,true);wecomSending.delete(x.id);if(ok){x.notifiedAt=new Date().toISOString();data.updatedAt=new Date().toISOString();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(err){console.error(err)}renderAll()}}}
+  function moveCase(id,dir){const visible=data.cases.filter(caseMatchesFilters),i=visible.findIndex(c=>c.id===id),other=visible[i+(dir==='up'?-1:1)];if(i<0||!other){toast(dir==='up'?'已经是当前列表第一项':'已经是当前列表最后一项');return}const a=data.cases.findIndex(c=>c.id===id),b=data.cases.findIndex(c=>c.id===other.id);[data.cases[a],data.cases[b]]=[data.cases[b],data.cases[a]];ui.caseSort='custom';$('#sortCases').value='custom';save('案件顺序已调整')}
+  function archiveCase(id){const c=caseById(id);if(!c)return;const restore=c.status==='archived';if(!confirm(restore?`将“${c.name}”恢复到日常案件列表？`:`将“${c.name}”放入归档案件？资料和工作记录会保留，未完成待办及提醒仍按原设置运行。`))return;if(restore){c.status=['active','pending'].includes(c.archivedFromStatus)?c.archivedFromStatus:'active';delete c.archivedAt;delete c.archivedFromStatus}else{c.archivedFromStatus=c.status;c.status='archived';c.archivedAt=new Date().toISOString()}c.updatedAt=new Date().toISOString();closeModal();save(restore?'案件已恢复':'案件已归档，可在归档案件中查看或恢复')}
+  function deleteCase(id){const c=caseById(id);if(!c)return;const eventCount=data.events.filter(x=>x.caseId===id).length,taskCount=data.tasks.filter(x=>x.caseId===id).length,logCount=(c.logs||[]).length;if(!confirm(`确定删除“${c.name}”吗？\n将同时删除其 ${eventCount} 项日程、${taskCount} 项待办和 ${logCount} 条工作记录。此操作不可撤销。`))return;data.cases=data.cases.filter(x=>x.id!==id);data.events=data.events.filter(x=>x.caseId!==id);data.tasks=data.tasks.filter(x=>x.caseId!==id);ui.selectedCaseId=null;closeModal();save('案件及其关联记录已删除')}
+  function exportCaseAI(id){const c=caseById(id);if(!c)return;const partyLines=side=>partiesOf(c,side).filter(x=>x.name||x.role||x.phone).map(x=>`- ${[x.name,x.role&&`（${x.role}）`,x.phone&&`电话：${x.phone}`].filter(Boolean).join(' ')}`).join('\n')||'- 未填写',contactLines=contactsOf(c).filter(x=>x.name||x.phone).map(x=>`- ${x.name||'联系人'}${x.phone?`｜${x.phone}`:''}`).join('\n')||'- 未填写',events=data.events.filter(x=>x.caseId===id).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).map(x=>`- ${x.date}${x.time?' '+x.time:''}｜${eventNames[x.type]||'事项'}｜${x.title}${x.notes?'｜'+x.notes:''}${x.done?'｜已完成':''}`).join('\n')||'- 暂无',logs=[...(c.logs||[])].sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`- ${x.date}｜${x.type||'工作记录'}｜${x.content}${Number(x.hours||0)>0?`｜${x.hours} 小时`:''}`).join('\n')||'- 暂无',md=`# ${c.name}\n\n> 导出日期：${today()}｜案号／编号：${c.caseNo||'未填写'}｜类型：${typeNames[c.type]||c.type}｜阶段：${c.stage||'未填写'}｜状态：${statusNames[c.status]||c.status}\n\n## 主要案情\n\n${c.summary||'未填写'}\n\n## 争议焦点\n\n${c.issues||'未填写'}\n\n## 主要证据／材料\n\n${c.evidenceNotes||'未填写'}\n\n## 待 AI 分析的问题／处理目标\n\n${c.analysisGoals||'未填写'}\n\n## 我方当事人\n\n${partyLines('our')}\n\n## 对方当事人\n\n${partyLines('opponent')}\n\n## 承办与联系信息\n\n${contactLines}\n\n## 下一步计划\n\n${c.nextAction||'未填写'}\n\n## 日程节点\n\n${events}\n\n## 工作记录\n\n${logs}\n`;download(`${String(c.name||'案件').replace(/[\\/:*?"<>|]/g,'_')}_AI分析资料_${today()}.md`,md,'text/markdown;charset=utf-8');toast('案件 AI 分析资料已导出')}
+  function openSettings(){const cloudState=remoteReady?'已连接（保存后自动同步）':'未连接（当前仅本机缓存）';modal('数据与设置',`<div class="backup-drop"><strong>数据备份与迁移</strong><p>导出文件包含全部案件、事项、待办、工作日志和星光碎片。首次迁移时，请先从旧版HTML导出 JSON，再在本云端版本导入。</p><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" data-action="export-json">${icon('download')}导出 JSON 备份</button><button class="btn" data-action="import-json">${icon('upload')}导入 JSON 备份</button><button class="btn" data-action="export-csv">${icon('download')}导出案件 CSV</button></div></div><div class="section-title">云端同步状态</div><div class="reminder-note"><strong>当前状态：</strong>${cloudState}<br><button class="btn" data-action="export-conflict">导出未同步／冲突备份</button><br><strong>同步方式：</strong>案件、事项、待办、工作日志和星光碎片保存在私有 D1 数据库；本机只保留缓存。冲突时会先保留本机冲突备份，不会静默覆盖。</div><div class="section-title">手机离线备份</div><div class="reminder-note"><strong>单文件封装：</strong>把当前程序和全部案件数据封装为离线 HTML；不包含云端登录配置或企微 Secret。适合加密保存到手机或云盘；它是导出时刻的独立副本，不会与电脑自动同步。<div style="margin-top:10px"><button class="btn primary" data-action="open-portable-export">${icon('phone')}生成手机备份</button></div></div><div class="section-title">数据状态</div><div class="info-row"><dt>案件</dt><dd>${data.cases.length} 件</dd></div><div class="info-row"><dt>事项</dt><dd>${data.events.length} 项</dd></div><div class="info-row"><dt>待办</dt><dd>${data.tasks.length} 项</dd></div><div class="info-row"><dt>最后保存</dt><dd>${data.updatedAt?new Date(data.updatedAt).toLocaleString('zh-CN'):'—'}</dd></div><div class="section-title">危险操作</div><button class="btn danger" data-action="reset-data">恢复演示数据</button>`,`<button class="btn" data-action="close-dialog">关闭</button>`)}
+  function logout(){window.location.assign('/cdn-cgi/access/logout')}
+  function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  function exportJSON(){download(`案件管理工作台备份_${today()}.json`,JSON.stringify(data,null,2),'application/json;charset=utf-8');toast('JSON 备份已导出')}
+  function cloudReminderItems(){const events=data.events.filter(x=>!x.done&&x.date).map(x=>({id:`event_${x.id}`,type:'calendar',title:(x.title||eventNames[x.type]||'日历事项').trim(),date:x.date,time:(x.time||'').trim(),note:(x.notes||'').trim()})),tasks=data.tasks.filter(x=>!x.done&&x.dueDate).map(x=>({id:`task_${x.id}`,type:'todo',title:(x.title||'待办事项').trim(),date:x.dueDate,time:'',note:''}));return [...events,...tasks].sort((a,b)=>(a.date+(a.time||'99:99')+a.title).localeCompare(b.date+(b.time||'99:99')+b.title))}
+  function buildCloudReminderPayload(){return {version:1,exportedAt:new Date().toISOString(),timezone:'Asia/Shanghai',description:'SUPER WORKSPACE 最简云提醒数据，仅含未完成日历事项与待办事项，不含案件信息。',rules:{calendar:['D-1','D0'],todo:['D-1','D0']},items:cloudReminderItems()}}
+  function saveCloudSyncSettings(endpoint,token,auto,lastSyncedAt=cloudSync.lastSyncedAt,lastError=cloudSync.lastError){cloudSync={endpoint:String(endpoint||'').trim(),token:String(token||'').trim(),auto:!!auto,lastSyncedAt:String(lastSyncedAt||'').trim(),lastError:String(lastError||'').trim()};persistCloudSyncSettings()}
+  function cloudSyncStatusText(){if(cloudSync.lastError)return `上次失败：${cloudSync.lastError}`;if(cloudSync.lastSyncedAt)return `最近同步：${new Date(cloudSync.lastSyncedAt).toLocaleString('zh-CN')}`;return '尚未同步'}
+  function openCloudSyncSettings(){modal('云提醒同步设置',`<form id="cloudSyncForm"><div class="reminder-note"><strong>用途：</strong>填写华为云“同步函数”的访问地址和同步密钥。保存后，可直接在本地点击“一键同步云端”；如果开启自动同步，之后每次保存案件、待办或日历事项时，系统都会自动把最简提醒数据推送到华为云，无需再手动上传 OBS。</div><div class="form-grid" style="margin-top:12px"><div class="field full"><label class="required">同步地址</label><input name="endpoint" required value="${esc(cloudSync.endpoint||'')}" placeholder="如：https://xxxxxx.myhuaweicloud.com/sync-reminders"></div><div class="field full"><label class="required">同步密钥</label><input name="token" required value="${esc(cloudSync.token||'')}" placeholder="与华为云同步函数中的 SYNC_TOKEN 保持一致"></div><div class="field full"><label>同步方式</label><label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(246,249,255,.85)"><input type="checkbox" name="autoSync" value="true" ${cloudSync.auto?'checked':''} style="width:18px;height:18px;accent-color:var(--brand)"><span><strong>开启自动同步</strong><br><span class="case-no">保存案件、待办、日历事项后自动推送到华为云；如果只是想手动控制，也可以先不开。</span></span></label></div></div><div class="reminder-note" style="margin-top:12px"><strong>当前状态：</strong>${esc(cloudSyncStatusText())}</div></form>`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="submit-cloud-sync-settings">${icon('check')}保存设置</button>`,true)}
+  function submitCloudSyncSettings(){const f=$('#cloudSyncForm');if(!f.reportValidity())return;const fd=Object.fromEntries(new FormData(f));saveCloudSyncSettings(fd.endpoint,fd.token,fd.autoSync==='true');closeModal();toast(fd.autoSync==='true'?'云提醒同步设置已保存，自动同步已开启':'云提醒同步设置已保存')}
+  function openCloudReminderExport(){const payload=buildCloudReminderPayload(),items=payload.items;if(!items.length){toast('暂无可导出的未完成日历事项或待办');return}const calendarCount=items.filter(x=>x.type==='calendar').length,todoCount=items.length-calendarCount,first=items[0].date,last=items[items.length-1].date,preview=items.slice(0,8).map(x=>`<div class="info-row"><dt>${esc(x.date)}${x.time?`<br>${esc(x.time)}`:''}</dt><dd>${esc(x.type==='calendar'?'日历事项':'待办事项')} · ${esc(x.title)}${x.note?`<br><span class="case-no">${esc(x.note)}</span>`:''}</dd></div>`).join('');modal('导出云提醒 JSON',`<div class="reminder-note"><strong>导出内容：</strong>仅包含未完成的日历事项与待办事项，共 ${items.length} 项（其中日历事项 ${calendarCount} 项、待办事项 ${todoCount} 项）。<br><strong>导出范围：</strong>${fmtDate(first)} 至 ${fmtDate(last)}。<br><strong>隐私范围：</strong>不包含案件名称、案号、当事人、电话、工作记录、收费信息；仅保留标题、日期、时间和备注。<br><strong>适用场景：</strong>可上传至华为云等轻量定时提醒器，按“提前 1 天 / 当天”发送企微提醒。</div><div class="section-title">导出预览（前 ${Math.min(8,items.length)} 项）</div>${preview}`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="download-cloud-reminder-json">${icon('download')}下载 JSON</button>`,true)}
+  function downloadCloudReminderJSON(){const payload=buildCloudReminderPayload();if(!payload.items.length){toast('暂无可导出事项');return}download('latest.json',JSON.stringify(payload,null,2),'application/json;charset=utf-8');closeModal();toast(`云提醒 JSON 已下载到本地（latest.json），共 ${payload.items.length} 项`,5000)}
+  async function syncCloudReminder(options={}){const {silent=false,fromAuto=false}=options,payload=buildCloudReminderPayload();if(!cloudSync.endpoint||!cloudSync.token){if(!silent){openCloudSyncSettings();toast('请先填写云提醒同步设置',4200)}return false}const endpoint=cloudSync.endpoint.trim(),token=cloudSync.token.trim();try{if(!silent)toast('正在同步云提醒，请稍候…',2200);const resp=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','X-Sync-Token':token},body:JSON.stringify(payload),keepalive:true});const text=await resp.text();let result={};try{result=JSON.parse(text||'{}')}catch(err){result={raw:text}}if(!resp.ok||result.ok===false)throw new Error(result.error||result.message||`HTTP ${resp.status}`);cloudSync.lastSyncedAt=new Date().toISOString();cloudSync.lastError='';persistCloudSyncSettings();if(!silent)toast(`云提醒已同步到华为云，共 ${payload.items.length} 项`,5000);else if(fromAuto)toast(`已自动同步云提醒（${payload.items.length} 项）`,2600);return true}catch(err){console.error(err);cloudSync.lastError=err.message;persistCloudSyncSettings();if(!silent)toast(`云提醒同步失败：${err.message}`,6000);else if(fromAuto)toast(`自动同步失败：${err.message}`,5000);return false}}
+  function queueCloudReminderSync(options={}){if(!cloudSync.auto||!cloudSync.endpoint||!cloudSync.token)return;if(cloudSyncRunning){cloudSyncQueued=true;return}cloudSyncRunning=true;queueMicrotask(async()=>{const ok=await syncCloudReminder({silent:true,fromAuto:true,...options});cloudSyncRunning=false;if(cloudSyncQueued){cloudSyncQueued=false;queueCloudReminderSync({silent:true,fromAuto:true})}})}
+  function openPortableExport(){const logCount=data.cases.reduce((sum,c)=>sum+(c.logs||[]).length,0);modal('生成手机备份',`<div class="reminder-note"><strong>将写入本文件：</strong>当前系统程序、全部案件、双方当事人、联系信息、摘要、工作记录、日程、待办和收费信息。<br><strong>不会写入：</strong>Cloudflare 登录配置、数据库凭据和企微 Webhook Secret。</div><div class="portable-summary"><div class="portable-stat"><strong>${data.cases.length}</strong><span>案件／事务</span></div><div class="portable-stat"><strong>${data.events.length+data.tasks.length}</strong><span>日程／待办</span></div><div class="portable-stat"><strong>${logCount}</strong><span>工作记录</span></div></div><div class="reminder-note"><strong>请注意：</strong>本次暂不设置密码，文件中的全部内容可被获得文件的人直接查看。请勿发给无关人员。手机收到后请先保存到“文件／下载”，再用浏览器打开；企微内置预览可能禁止脚本运行。</div>`,`<button class="btn" data-action="close-dialog">取消</button><button class="btn primary" data-action="export-portable">${icon('phone')}确认生成</button>`,true)}
+  function buildPortableInner(portableKey){const root=document.documentElement.cloneNode(true),dlg=root.querySelector('#appDialog'),content=root.querySelector('#dialogContent'),toasts=root.querySelector('#toastWrap');dlg?.removeAttribute('open');dlg?.classList.remove('wide');if(content)content.innerHTML='';if(toasts)toasts.innerHTML='';root.querySelectorAll('#portable-data-seed').forEach(x=>x.remove());const mainScript=[...root.querySelectorAll('script')].find(x=>x.textContent.includes('const STORAGE_KEY='));if(!mainScript)throw new Error('未找到系统主程序');let replaced=mainScript.textContent.replace(/const STORAGE_KEY='[^']+';/,`const STORAGE_KEY='${portableKey}';`);replaced=replaced.replace('let data=normalizeData(load());','let data=normalizeData(window.__PORTABLE_SNAPSHOT__||load());');replaced=replaced.replace('bootstrapRemoteWorkspace();','');if(replaced===mainScript.textContent||!replaced.includes('window.__PORTABLE_SNAPSHOT__||load()'))throw new Error('无法建立手机备份的独立数据存储');mainScript.textContent=replaced;const safeData=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026'),seedScript=document.createElement('script');seedScript.id='portable-data-seed';seedScript.textContent=`(()=>{const key='${portableKey}',snapshot=${safeData};let initial=snapshot;try{const saved=localStorage.getItem(key);if(saved)initial=JSON.parse(saved);else localStorage.setItem(key,JSON.stringify(snapshot))}catch(err){console.warn('本地存储不可用，将以当前会话方式打开',err)}window.__PORTABLE_SNAPSHOT__=initial})();`;mainScript.before(seedScript);const title=root.querySelector('title');if(title)title.textContent='SUPER WORKSPACE · 手机备份';return '<!doctype html>\\n'+root.outerHTML}
+  function exportPortable(){try{const portableKey=`super_workspace_mobile_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,8)}`,portableHTML=buildPortableInner(portableKey);download(`SUPER_WORKSPACE_手机备份_${today()}.html`,portableHTML,'text/html;charset=utf-8');closeModal();toast('手机备份已生成，请妥善保管该文件',5500)}catch(err){console.error(err);alert(`手机备份生成失败：${err.message}`)}}
+  function exportCSV(){const cols=['案件名称','案号/编号','类型','状态','阶段','法院/机构','我方','对方','承办与联系信息','开庭日期','开庭时间','开庭地点','查封／续封资产','主要案情','争议焦点','主要证据/材料','AI分析目标','下一步计划','律师费','已到账'];const rows=data.cases.map(c=>[c.name,c.caseNo,typeNames[c.type],statusNames[c.status],c.stage,c.court,c.ourParty,c.opponent,contactsOf(c).filter(x=>x.name||x.phone).map(x=>[x.name,x.phone].filter(Boolean).join(' ')).join('；'),c.hearingDate,c.hearingTime||'',c.hearingLocation,sealAssetsOf(c).map(a=>[a.date,a.note].filter(Boolean).join(' ')).join('；'),c.summary,c.issues,c.evidenceNotes,c.analysisGoals,c.nextAction,c.fee,c.paid]);const csv=[cols,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');download(`案件记录_${today()}.csv`,'\ufeff'+csv,'text/csv;charset=utf-8');toast('案件 CSV 已导出')}
+  function exportWorkReport(){const cases=data.cases.filter(c=>c.type==='nonlitigation'),rows=[];cases.forEach(c=>{(c.logs||[]).forEach(l=>rows.push([l.date,c.name,c.caseNo,l.type,l.content,Number(l.hours||0),c.nextAction||'']))});rows.sort((a,b)=>(a[0]||'').localeCompare(b[0]||''));if(!rows.length){toast('暂无非诉工作记录可导出');return}const total=rows.reduce((sum,r)=>sum+Number(r[5]||0),0),cols=['日期','非诉项目','项目编号','工作类型','工作内容','工作时长（小时）','下一步计划'],all=[cols,...rows,['','','','合计','',total,'']],csv=all.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');download(`非诉工作报告_${today()}.csv`,'\ufeff'+csv,'text/csv;charset=utf-8');toast(`工作报告已导出，合计 ${total.toLocaleString('zh-CN',{maximumFractionDigits:2})} 小时`)}
+  function importJSON(file){const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result.replace(/^\uFEFF/,''));if(!d||!Array.isArray(d.cases)||!Array.isArray(d.events)||!Array.isArray(d.tasks))throw new Error('缺少 cases、events 或 tasks 数组');if(!confirm(`将导入 ${d.cases.length} 件案件并覆盖当前浏览器中的数据，是否继续？`))return;data=normalizeData(d);ui.selectedCaseId=null;closeModal();save('备份导入成功')}catch(err){alert(`导入失败：${err.message}`)}};reader.readAsText(file,'utf-8')}
+
+  function switchView(view,filter){ui.view=view;if(view==='cases'&&filter){ui.caseArchive=filter==='archived';ui.caseType=ui.caseArchive?'all':filter;ui.caseStatus=ui.caseArchive?'archived':'all';$('#statusFilter').value=ui.caseStatus;$('#statusFilter').disabled=ui.caseArchive;}$$('.view').forEach(x=>x.classList.toggle('active',x.id===`${view}View`));$$('.nav-btn[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view&&(view!=='cases'||(x.dataset.caseFilter||'all')===(ui.caseArchive?'archived':ui.caseType))));if(view==='cases'){$('#typeFilter').value=ui.caseType;renderCases()}location.hash=view==='cases'?'cases':'dashboard'}
+  function handleAction(a,el){
+    const id=el.dataset.id;
+    if(a==='edit-fragment')editFragment(id);
+    else if(a==='delete-fragment')deleteFragment(id);
+    else if(a==='cancel-fragment-edit')resetFragmentEditor();
+    else if(a==='open-summons')openSummonsImport();
+    else if(a==='preview-summons')previewSummons();
+    else if(a==='commit-summons')commitSummons(el);
+    else if(a==='new-case')openCaseForm();
+    else if(a==='edit-case')openCaseForm(id);
+    else if(a==='add-party-row')addPartyRow(el.dataset.side);
+    else if(a==='remove-party-row')removePartyRow(el);
+    else if(a==='add-contact-row')addContactRow();
+    else if(a==='remove-contact-row')removeContactRow(el);
+    else if(a==='new-event')openEventForm(null,ui.selectedDate);
+    else if(a==='edit-event')openEventForm(id);
+    else if(a==='open-task-repeats')openTaskRepeats();
+    else if(a==='toggle-task-repeat'){const r=(data.taskRepeats||[]).find(r=>r.id===id);if(r){r.active=!r.active;if(r.active){const last=data.tasks.filter(t=>t.repeatId===r.id).map(t=>t.repeatDate||t.dueDate).sort().at(-1)||'';r.nextDate=TaskRepeat.nextAfter(r,last>addDays(today(),-1)?last:addDays(today(),-1))}save(r.active?'重复已恢复':'已停止生成后续待办，现有记录保留');openTaskRepeats()}}
+    else if(a==='new-agenda-task')openTaskForm(null,ui.selectedDate);
+    else if(a==='new-task')openTaskForm();
+    else if(a==='edit-task')openTaskForm(id);
+    else if(a==='add-log')openLogForm(id);
+    else if(a==='edit-log')openLogForm(el.dataset.caseId,id);
+    else if(a==='delete-log')deleteLog(el.dataset.caseId,id);
+    else if(a==='import-logs')openLogImport(id);
+    else if(a==='submit-log-import')submitLogImport();
+    else if(a==='view-schedule-case'){ui.detailTab='timeline';openCaseDetail(id)}
+    else if(a==='open-case-share')openCaseShare(id);
+    else if(a==='export-case-ai')exportCaseAI(id);
+    else if(a==='archive-case')archiveCase(id);
+    else if(a==='delete-case')deleteCase(id);
+    else if(a==='move-case')moveCase(id,el.dataset.dir);
+    else if(a==='submit-case')submitCase();
+    else if(a==='submit-event')submitEvent();
+    else if(a==='submit-task')submitTask();
+    else if(a==='submit-log')submitLog();
+    else if(a==='close-dialog')closeModal();
+    else if(a==='promote-task')moveTodayTask(id,'first');
+    else if(a==='demote-task')moveTodayTask(id,'today');
+    else if(a==='add-to-today'){const x=data.tasks.find(t=>t.id===id);if(x){x.inToday=true;save('已关联到今日待办');if(dialog.open)openTaskList()}}
+    else if(a==='toggle-task'){const x=data.tasks.find(t=>t.id===id);if(x){if(el.checked&&data.tasks.some(t=>t.parentId===id&&!t.done)){el.checked=false;toast('仍有未完成子任务，请先逐项确认');return}x.done=el.checked;x.status=x.done?'completed':'open';x.completedAt=x.done?new Date().toISOString():'';x.completionSource=x.done?'user_report':'';if(x.done)x.inToday=false;save(x.done?'已完成，记录已保留':'待办已恢复');if(dialog.open&&$('#dialogContent .task-list'))openTaskList()}}
+    else if(a==='delete-task'){if(confirm(data.tasks.find(t=>t.id===id)?.repeatId?'仅删除本期待办？后续重复仍保留，可在“重复设置”中停止。':'确定删除这条待办吗？')){data.tasks=data.tasks.filter(t=>t.id!==id);save('待办已删除');if(dialog.open)openTaskList()}}
+    else if(a==='delete-event'){if(confirm('确定删除这项日历事项吗？')){const ev=data.events.find(x=>x.id===id);if(ev?.source==='case'){const c=caseById(ev.caseId);if(c){if(ev.type==='hearing'){c.hearingDate='';c.hearingTime='';c.hearingLocation='';c.hearingCourtroom=''}if(ev.type==='seal'){c.sealAssets=sealAssetsOf(c).filter(a=>a.id!==(ev.sealAssetId||'legacy'));c.sealDate=c.sealAssets.find(a=>a.date)?.date||''}}}data.events=data.events.filter(x=>x.id!==id);if(dialog.open)closeModal();save('日历事项已删除')}}
+    else if(a==='delete-reminder'){if(confirm('确定删除这项企微提醒及其日历事项吗？')){const ev=data.events.find(x=>x.id===id);if(ev?.source==='case'){const c=caseById(ev.caseId);if(c){if(ev.type==='hearing'){c.hearingDate='';c.hearingTime='';c.hearingLocation='';c.hearingCourtroom=''}if(ev.type==='seal'){c.sealAssets=sealAssetsOf(c).filter(a=>a.id!==(ev.sealAssetId||'legacy'));c.sealDate=c.sealAssets.find(a=>a.date)?.date||''}}}data.events=data.events.filter(x=>x.id!==id);save('企微提醒及日历事项已删除');openReminderCenter()}}
+    else if(a==='prev-month'){ui.calendarDate=new Date(ui.calendarDate.getFullYear(),ui.calendarDate.getMonth()-1,1);renderCalendar()}
+    else if(a==='next-month'){ui.calendarDate=new Date(ui.calendarDate.getFullYear(),ui.calendarDate.getMonth()+1,1);renderCalendar()}
+    else if(a==='this-month'){ui.calendarDate=new Date();ui.selectedDate=today();renderDashboard()}
+    else if(a==='show-tasks')openTaskList();
+    else if(a==='show-overdue')openTaskList('overdue');
+    else if(a==='today-events'){switchView('dashboard');ui.selectedDate=today();ui.calendarDate=new Date();renderDashboard()}
+    else if(a==='open-cloud-reminder-export')openCloudReminderExport();
+    else if(a==='open-cloud-sync-settings')openCloudSyncSettings();
+    else if(a==='submit-cloud-sync-settings')submitCloudSyncSettings();
+    else if(a==='sync-cloud-reminder')syncCloudReminder();
+    else if(a==='download-cloud-reminder-json')downloadCloudReminderJSON();
+    else if(a==='export-ics')openCalendarExport();
+    else if(a==='download-calendar-ics')downloadCalendarICS();
+    else if(a==='open-reminders')openReminderCenter();
+    else if(a==='test-wecom')testWeCom(el);
+    else if(a==='send-case-wecom')sendCaseWeCom(el,id);
+    else if(a==='open-portable-export')openPortableExport();
+    else if(a==='export-portable')exportPortable();
+    else if(a==='open-settings')openSettings();
+    else if(a==='logout')logout();
+    else if(a==='export-json')exportJSON();
+    else if(a==='export-conflict'){const raw=localStorage.getItem(CONFLICT_KEY);if(raw)download('工作台冲突备份_'+today()+'.json',raw,'application/json;charset=utf-8');else toast('暂无冲突备份')}
+    else if(a==='export-csv')exportCSV();
+    else if(a==='export-work-report')exportWorkReport();
+    else if(a==='import-json'){$('#importInput').click()}
+    else if(a==='toggle-theme'){const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';localStorage.setItem(THEME_KEY,dark?'dark':'light')}
+    else if(a==='reset-data'){if(confirm('确定覆盖当前数据并恢复演示数据吗？建议先导出备份。')){data=normalizeData(seed());ui.selectedCaseId=null;closeModal();save('已恢复演示数据')}}
+    else if(a==='print-case')window.print();
+  }
+
+  document.addEventListener('click',e=>{const actionEl=e.target.closest('[data-action]');if(actionEl){e.stopPropagation();handleAction(actionEl.dataset.action,actionEl);return}const nav=e.target.closest('[data-view]');if(nav){switchView(nav.dataset.view,nav.dataset.caseFilter);return}const day=e.target.closest('[data-date]');if(day&&!day.classList.contains('blank')){ui.selectedDate=day.dataset.date;renderDashboard();return}const tab=e.target.closest('[data-detail-tab]');if(tab){ui.detailTab=tab.dataset.detailTab;openCaseDetail(ui.selectedCaseId);return}const kpi=e.target.closest('[data-filter]');if(kpi){if(kpi.dataset.filter==='tasks')openTaskList();else if(kpi.dataset.filter==='ten')openWindowItems(10);else if(kpi.dataset.filter==='thirty')openWindowItems(30);else if(kpi.dataset.filter==='hearings'||kpi.dataset.filter==='seals'){openScheduleWindow(kpi.dataset.filter==='hearings'?'hearing':'seal')}}});
+  document.addEventListener('dblclick',e=>{if(e.target.closest('[data-action]'))return;const row=e.target.closest('tr[data-case-id]');if(row){ui.detailTab='summary';openCaseDetail(row.dataset.caseId)}});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#globalSearch').focus()}if(e.key==='Escape'&&dialog.open)closeModal();const kpi=e.target.closest?.('[data-filter]');if(kpi&&(e.key==='Enter'||e.key===' ')){e.preventDefault();kpi.click();return}const day=e.target.closest?.('[data-date]');if(day&&(e.key==='Enter'||e.key===' ')){e.preventDefault();day.click();return}const row=e.target.closest?.('tr[data-case-id]');if(row&&e.key==='Enter'){e.preventDefault();ui.detailTab='summary';openCaseDetail(row.dataset.caseId)}});
+  dialog.addEventListener('click',e=>{if(e.target===dialog)closeModal()});
+  const mobileLayout = matchMedia('screen and (max-width:600px)');
+  const mobileTools = $('.mobile-tools');
+  document.addEventListener('click', e => {
+    if (!mobileLayout.matches) return;
+    if (!mobileTools.contains(e.target) || e.target.closest('.mobile-tool-list button')) mobileTools.open = false;
+    if (e.target.closest('button,a,input,select,textarea') || window.getSelection()?.toString()) return;
+    const row = e.target.closest('tr[data-case-id]');
+    if (row) {
+      ui.detailTab = 'summary';
+      openCaseDetail(row.dataset.caseId);
+    }
+  });
+  $('#globalSearch').addEventListener('input',e=>{ui.caseQuery=e.target.value;$('#caseSearch').value=ui.caseQuery;switchView('cases',ui.caseType)});
+  $('#caseSearch').addEventListener('input',e=>{ui.caseQuery=e.target.value;renderCases()});
+  $('#typeFilter').addEventListener('change',e=>switchView('cases',e.target.value));
+  $('#statusFilter').addEventListener('change',e=>{if(e.target.value==='archived'){switchView('cases','archived');return}ui.caseStatus=e.target.value;renderCases()});
+  $('#sortCases').addEventListener('change',e=>{ui.caseSort=e.target.value;renderCases()});
+  $('#importInput').addEventListener('change',e=>{if(e.target.files[0])importJSON(e.target.files[0]);e.target.value=''});
+  window.addEventListener('online',()=>{if(remoteReady&&localStorage.getItem(STORAGE_KEY+'_dirty')==='1')queueRemoteSave()});
+  const savedTheme=localStorage.getItem(THEME_KEY);if(savedTheme)document.documentElement.dataset.theme=savedTheme;else if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.theme='dark';
+  if(location.hash==='#cases')ui.view='cases';switchView(ui.view,'all');renderAll();if(location.protocol!=='file:')bootstrapRemoteWorkspace();
+})();
+</script>
+<script src="ui11.js"></script>
+
+</body>
+</html>
